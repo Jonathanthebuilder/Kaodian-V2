@@ -210,7 +210,9 @@ def extract_state_links(entry_html: str, entry_url: str) -> list[tuple[str, str]
         code = m.group(1).upper()
         if code not in STATE_NAMES:
             continue
-        found.setdefault(code, urllib.parse.urljoin(entry_url, href))
+        joined = urllib.parse.urljoin(entry_url, href)
+        pp = urllib.parse.urlsplit(joined)
+        found.setdefault(code, urllib.parse.urlunsplit((pp.scheme.lower(), pp.netloc.lower(), pp.path, pp.query, pp.fragment)))
     missing = [c for c in BAMF_ORDER if c not in found]
     if missing or len(found) != 16:
         raise SourceValidationError(
@@ -225,6 +227,9 @@ def extract_state_page(page_html: str, code: str, page_url: str) -> dict:
     if not m:
         raise SourceValidationError(f"{code}: no current XLSX download link on state page")
     xlsx_url = urllib.parse.urljoin(page_url, m.group(1))
+    # normalize host case (BAMF pages link www.BAMF.de); source URL stays traceable
+    parts = urllib.parse.urlsplit(xlsx_url)
+    xlsx_url = urllib.parse.urlunsplit((parts.scheme.lower(), parts.netloc.lower(), parts.path, parts.query, parts.fragment))
     # XLSX must belong to this state list
     if f"Pruefstellen-{code}.xlsx".lower() not in xlsx_url.lower():
         raise SourceValidationError(f"{code}: XLSX link does not match state: {xlsx_url}")

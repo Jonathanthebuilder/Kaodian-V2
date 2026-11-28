@@ -1,14 +1,7 @@
 {
  "added": [],
  "anomalous_postal": [],
- "changed": [
-  {
-   "field": "email",
-   "id": "nw-vhs-der-stadt-koeln-amt-fuer-weiterbildung-50667-caecilienstr-35",
-   "new": "Stefanie.Heydenreich@STADT-KOELN.DE",
-   "old": null
-  }
- ],
+ "changed": [],
  "duplicate_addresses": [
   {
    "address": "ackerstr. 3, 40233 düsseldorf",
@@ -384,9 +377,9 @@
    "id": "st-kreisvolkshochschule-anhalt-bitterfeld-06366-siebenbruennerpromenade-31"
   }
  ],
- "new_data_version": "v1-20261128-9422405d",
- "ok": false,
- "old_data_version": "v1-20261128-41d07c23",
+ "new_data_version": "v1-20261128-d2f68f9a",
+ "ok": true,
+ "old_data_version": "v1-20261128-9422405d",
  "per_state_counts": [
   {
    "delta": 0,
