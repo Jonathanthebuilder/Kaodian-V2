@@ -72,3 +72,9 @@ curl http://127.0.0.1:8787/llms.txt
 - **地理编码**：OSM Nominatim（1 req/s + 署名 + 缓存）；8 条失败→空 + 人工队列；未自建托管/生产地理编码；地址歧义/邮编空 PLZ 等提示；原 BAMF 地址不改；距离“约”直线非行车。
 - **孤立异常**：NW Olpe 重复手工 id；SN Bitterfeld/Wolfen 不移州仅标记；`retrieved_at` 失败不刷新；旧站 706 保留不并入；MCP 未实现（契约允许后续薄封装 `search_venues`）。
 - GitHub Pages 本身 `https_enforced=false`/DNS 等原有运维项不变；本升级不触发。
+
+## Codex 评审修复（不合并，仅修两处，不改无关文件）
+
+- **原子发布**：`scripts/bamf_snapshot.atomic_publish_group` 将快照+manifest+差异报告+人工队列（+原始 XLSX）改为同时成功或同时保持旧版：先写 temp 再 rename；任一步失败回滚——已发布快照、旧 manifest `data_version`/`retrieved_at`、其余输出字节不变，不留半新半旧，不留 temp/bak，不刷新 `retrieved_at`/`data_date`。`update_data.REPLACE` 可注入。提交 `aa7fa15`。**可失败测试** `scripts/tests/test_atomic_publish.py`：模拟写 manifest 失败→rc≠0，旧快照/旧 manifest `data_version`+`retrieved_at` 不变、无半新半旧、无 temp。
+- **街道不当邮编中心**：`src/geocode.ts` 不再从整段地址抽 5 位邮编当中心。邮编中心只用于**纯邮编**或用户明确选城市/邮编；含街道输入要么已知考点/地理编码 + **街道名匹配**→已核验，要么 `ambiguous`/`unverified`（新增 kind）提示改用纯邮编/城市/定位；不静默变邮编中心。`src/main.ts` 处理 `unverified`。提交 `21e271a`。**可失败测试**：`Barbarossaplatz 5` vs `Wrong Street 999, 10781 Berlin` 不得返回同一已核验街道坐标、虚构街道不得变邮编中心、纯邮编仍走中心。
+- 重跑 `npm test`（17+14+**39**+**11**=**81** 全过）+ `python3 -m unittest discover -s scripts/tests`（**39** OK）+ `npm run build` + GitHub Actions **Tests** 两绿。推 `kaodian-upgrade-plan`；**不合并、不推 main/master、不触发 Pages**；**BAMF 许可仍未核实，PR 正文继续写明未确认前不要合并**。未改无关文件。
