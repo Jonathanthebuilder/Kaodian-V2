@@ -278,11 +278,18 @@ class TestCli(unittest.TestCase):
             make_xlsx(batch / f"{code}.xlsx", code, data_rows=rows)
         return batch
 
-    def _run(self, batch: Path, out: Path, *extra, baseline=None, retrieved_at="2026-11-28"):
+    def _run(self, batch: Path, out: Path, *extra, baseline=None, retrieved_at="2026-11-28", evidence=None):
         env_baseline = json.dumps(baseline) if baseline is not None else None
+        # CLI tests use an explicit empty evidence doc: the real repo evidence is
+        # keyed to real venue ids and must never silently match synthetic rows.
+        if evidence is None:
+            evidence = batch.parent / "venue-evidence-empty.json"
+            if not evidence.exists():
+                evidence.write_text(json.dumps({"schema_version": "v1", "venues": {}}), encoding="utf-8")
         cmd = [sys.executable, str(REPO / "scripts" / "update_data.py"),
                "--offline-dir", str(batch), "--output-dir", str(out),
-               "--retrieved-at", retrieved_at, "--no-geocode", *extra]
+               "--retrieved-at", retrieved_at, "--no-geocode",
+               "--venue-evidence", str(evidence), *extra]
         if env_baseline is not None:
             cmd += ["--baseline-counts", env_baseline]
         return subprocess.run(cmd, capture_output=True, text=True)
@@ -307,11 +314,15 @@ class TestCli(unittest.TestCase):
                 for key in ["id", "name_de", "operator_name", "state_code", "city", "street_address",
                             "full_address", "postal_code", "source_page_url", "source_file_url",
                             "source_sheet", "source_row", "source_document_date", "retrieved_at",
-                            "source_sha256", "registration_url", "provider_url", "geocode_status",
+                            "source_sha256", "registration_url", "official_registration_url",
+                            "provider_url", "provider_url_evidence", "official_registration_url_evidence",
+                            "online_registration_payment", "geocode_status",
                             "lat", "lon", "manual_links"]:
                     self.assertIn(key, v, key)
                 self.assertIsNone(v["registration_url"])
+                self.assertIsNone(v["official_registration_url"])
                 self.assertIsNone(v["provider_url"])
+                self.assertEqual(v["online_registration_payment"]["status"], "unknown")
 
     def test_missing_download_state_fails_nonzero_and_keeps_existing_snapshot(self):
         with tempfile.TemporaryDirectory() as td:

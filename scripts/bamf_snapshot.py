@@ -125,6 +125,209 @@ GEOCODE_ATTRIBUTION = (
     "data © OpenStreetMap contributors, ODbL 1.0 (https://osm.org/copyright)."
 )
 
+# --------------------------------------------------------------------------
+# Hand-verified per-venue evidence (provider site / online registration+payment)
+# --------------------------------------------------------------------------
+# Evidence lives in data/venue-evidence.json keyed by EXACT venue_id. It is
+# never inferred from a name, city, or prefix: an entry can only affect the one
+# snapshot row whose id it names. A row without evidence keeps provider_url
+# null and online_registration_payment "unknown" (unknown is NOT "unsupported").
+EVIDENCE_SCHEMA_VERSION = "v1"
+ONLINE_REGISTRATION_PAYMENT_STATUSES = ("verified", "unknown")
+EVIDENCE_VENUE_KEYS = {"provider_url", "official_registration_url", "online_registration_payment", "note"}
+LINK_EVIDENCE_KEYS = {"url", "quotes", "verified_at", "why_url_belongs"}
+ISO_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+VENUE_ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
+
+
+def default_online_registration_payment() -> dict:
+    """Neutral default: no claim either way (displayed as '待核实')."""
+    return {
+        "status": "unknown",
+        "registration_evidence_url": None,
+        "payment_evidence_url": None,
+        "registration_quotes": [],
+        "payment_quotes": [],
+        "verified_at": None,
+        "why_url_belongs": None,
+    }
+
+
+def _require_text(value, label: str) -> str:
+    if not isinstance(value, str) or not value.strip():
+        raise SourceValidationError(f"{label}: expected non-empty text, got {value!r}")
+    # returned verbatim: quotes must be preserved exactly as verified
+    return value
+
+
+def _require_https_url(value, label: str) -> str:
+    s = _require_text(value, label)
+    parts = urllib.parse.urlsplit(s)
+    if parts.scheme != "https" or not parts.netloc:
+        raise SourceValidationError(f"{label}: expected an absolute https URL, got {s!r}")
+    return s
+
+
+def _require_verified_at(value, label: str) -> str:
+    s = _require_text(value, label)
+    if not ISO_DATE_RE.fullmatch(s):
+        raise SourceValidationError(f"{label}: verified_at must be YYYY-MM-DD, got {s!r}")
+    import datetime
+    try:
+        datetime.date.fromisoformat(s)
+    except ValueError as e:
+        raise SourceValidationError(f"{label}: invalid verified_at {s!r}") from e
+    return s
+
+
+def _require_quotes(value, label: str) -> list[str]:
+    if not isinstance(value, list) or not value:
+        raise SourceValidationError(f"{label}: quotes must be a non-empty list of verbatim strings")
+    out = []
+    for q in value:
+        if not isinstance(q, str) or not q.strip():
+            raise SourceValidationError(f"{label}: every quote must be non-empty text")
+        out.append(q)  # verbatim, no normalization
+    return out
+
+
+def _validate_link_evidence(obj, label: str) -> dict:
+    if not isinstance(obj, dict):
+        raise SourceValidationError(f"{label}: evidence must be an object")
+    extra = set(obj) - LINK_EVIDENCE_KEYS
+    if extra:
+        raise SourceValidationError(f"{label}: unexpected keys {sorted(extra)}")
+    return {
+        "url": _require_https_url(obj.get("url"), f"{label}.url"),
+        "quotes": _require_quotes(obj.get("quotes"), f"{label}.quotes"),
+        "verified_at": _require_verified_at(obj.get("verified_at"), f"{label}.verified_at"),
+        "why_url_belongs": _require_text(obj.get("why_url_belongs"), f"{label}.why_url_belongs"),
+    }
+
+
+def _validate_online_registration_payment(obj, label: str) -> dict:
+    """Only 'verified' or 'unknown'. Verified needs both exam-registration and
+    online-payment verbatim quotes; a half-claim fails the whole build."""
+    if obj is None:
+        return default_online_registration_payment()
+    if not isinstance(obj, dict):
+        raise SourceValidationError(f"{label}: online_registration_payment must be an object")
+    allowed = {"status", "registration_evidence_url", "payment_evidence_url",
+               "registration_quotes", "payment_quotes", "verified_at", "why_url_belongs"}
+    extra = set(obj) - allowed
+    if extra:
+        raise SourceValidationError(f"{label}: unexpected keys {sorted(extra)}")
+    status = obj.get("status", "unknown")
+    if status not in ONLINE_REGISTRATION_PAYMENT_STATUSES:
+        raise SourceValidationError(
+            f"{label}: status must be one of {ONLINE_REGISTRATION_PAYMENT_STATUSES}, got {status!r}"
+        )
+    if status == "unknown":
+        # unknown must not smuggle in partial verified claims
+        if obj.get("registration_evidence_url") is not None or obj.get("payment_evidence_url") is not None:
+            raise SourceValidationError(f"{label}: unknown status must not carry a verified evidence URL")
+        if obj.get("registration_quotes") or obj.get("payment_quotes"):
+            raise SourceValidationError(f"{label}: unknown status must not carry verified quotes")
+        if obj.get("verified_at") is not None or obj.get("why_url_belongs") is not None:
+            raise SourceValidationError(f"{label}: unknown status must not carry verified metadata")
+        return default_online_registration_payment()
+
+    reg_url = _require_https_url(obj.get("registration_evidence_url"), f"{label}.registration_evidence_url")
+    pay_url = _require_https_url(obj.get("payment_evidence_url"), f"{label}.payment_evidence_url")
+    reg_quotes = _require_quotes(obj.get("registration_quotes"), f"{label}.registration_quotes")
+    pay_quotes = _require_quotes(obj.get("payment_quotes"), f"{label}.payment_quotes")
+    reg_text = " ".join(reg_quotes).lower()
+    pay_text = " ".join(pay_quotes).lower()
+    if "anmeldung" not in reg_text:
+        raise SourceValidationError(
+            f"{label}: verified needs an exam-specific registration quote containing 'Anmeldung'"
+        )
+    if "online" not in pay_text or not any(k in pay_text for k in ("zahl", "gebühr", "gebuehr")):
+        raise SourceValidationError(
+            f"{label}: verified needs an online-payment quote mentioning online payment/fee"
+        )
+    return {
+        "status": "verified",
+        "registration_evidence_url": reg_url,
+        "payment_evidence_url": pay_url,
+        "registration_quotes": reg_quotes,
+        "payment_quotes": pay_quotes,
+        "verified_at": _require_verified_at(obj.get("verified_at"), f"{label}.verified_at"),
+        "why_url_belongs": _require_text(obj.get("why_url_belongs"), f"{label}.why_url_belongs"),
+    }
+
+
+def apply_venue_evidence(venues: list[dict], doc: dict | None) -> list[dict]:
+    """Attach explicit per-venue evidence to the snapshot rows.
+
+    Every venue gets neutral defaults first (provider_url null, status unknown).
+    Evidence is applied ONLY to the exact venue_id named in the document. Any
+    unknown/typo'd venue_id fails the build instead of silently dropping or
+    spreading a claim. A verified online-registration-and-payment claim also
+    requires a verified official registration page.
+    """
+    for v in venues:
+        v["provider_url"] = None
+        v["provider_url_evidence"] = None
+        v["official_registration_url"] = None
+        v["official_registration_url_evidence"] = None
+        v["registration_url"] = None  # legacy alias kept in sync
+        v["online_registration_payment"] = default_online_registration_payment()
+
+    if doc is None:
+        raise SourceValidationError("venue evidence file missing")
+    if not isinstance(doc, dict):
+        raise SourceValidationError("venue evidence root must be an object")
+    if doc.get("schema_version") != EVIDENCE_SCHEMA_VERSION:
+        raise SourceValidationError(
+            f"venue evidence schema_version must be {EVIDENCE_SCHEMA_VERSION!r}, got {doc.get('schema_version')!r}"
+        )
+    entries = doc.get("venues")
+    if not isinstance(entries, dict):
+        raise SourceValidationError("venue evidence must contain a 'venues' object keyed by venue_id")
+
+    by_id = {v["id"]: v for v in venues}
+    unknown_ids = sorted(set(entries) - set(by_id))
+    if unknown_ids:
+        raise SourceValidationError(
+            "venue evidence references venue_id(s) not present in this snapshot: "
+            f"{unknown_ids}; fix the ids or add explicit evidence"
+        )
+
+    for vid, entry in entries.items():
+        label = f"venue evidence[{vid}]"
+        if not isinstance(vid, str) or not VENUE_ID_RE.fullmatch(vid):
+            raise SourceValidationError(f"{label}: venue_id must be an exact lowercase id, not a pattern")
+        if not isinstance(entry, dict):
+            raise SourceValidationError(f"{label}: entry must be an object")
+        extra = set(entry) - EVIDENCE_VENUE_KEYS
+        if extra:
+            raise SourceValidationError(f"{label}: unexpected keys {sorted(extra)}")
+
+        provider = entry.get("provider_url")
+        provider_ev = _validate_link_evidence(provider, f"{label}.provider_url") if provider is not None else None
+        registration = entry.get("official_registration_url")
+        registration_ev = (
+            _validate_link_evidence(registration, f"{label}.official_registration_url")
+            if registration is not None else None
+        )
+        status_obj = _validate_online_registration_payment(
+            entry.get("online_registration_payment"), f"{label}.online_registration_payment"
+        )
+        if status_obj["status"] == "verified" and registration_ev is None:
+            raise SourceValidationError(
+                f"{label}: online registration+payment verified requires a verified official_registration_url"
+            )
+
+        v = by_id[vid]
+        v["provider_url"] = provider_ev["url"] if provider_ev else None
+        v["provider_url_evidence"] = provider_ev
+        v["official_registration_url"] = registration_ev["url"] if registration_ev else None
+        v["official_registration_url_evidence"] = registration_ev
+        v["registration_url"] = v["official_registration_url"]
+        v["online_registration_payment"] = status_obj
+    return venues
+
 
 class SourceValidationError(Exception):
     """Raised when a source page or XLSX fails strict validation."""
@@ -419,9 +622,15 @@ def parse_xlsx_file(
                 "geocode_source": None,
                 "geocode_retrieved_at": None,
                 "geocode_confidence": None,
-                # only filled when verified as official pages; BAMF tables have none
+                # only filled when verified as official pages; BAMF tables have none.
+                # provider/registration evidence is attached by apply_venue_evidence()
+                # from data/venue-evidence.json, keyed by exact venue id.
                 "registration_url": None,
+                "official_registration_url": None,
                 "provider_url": None,
+                "provider_url_evidence": None,
+                "official_registration_url_evidence": None,
+                "online_registration_payment": default_online_registration_payment(),
                 # manually supplemented links carry own provenance, never claimed as BAMF
                 "manual_links": [],
                 "source_page_url": source_page_url,
@@ -511,8 +720,11 @@ def build_snapshot(
 def _identity(v: dict) -> dict:
     keys = ["name_de", "operator_name", "state_code", "district", "city", "postal_code",
             "street_address", "full_address", "phone", "email", "lat", "lon",
-            "registration_url", "provider_url", "source_document_date"]
-    return {k: v.get(k) for k in keys}
+            "registration_url", "official_registration_url", "provider_url",
+            "source_document_date"]
+    out = {k: v.get(k) for k in keys}
+    out["online_registration_payment"] = (v.get("online_registration_payment") or {}).get("status", "unknown")
+    return out
 
 
 def compare_snapshots(old: dict | None, new: dict) -> dict:

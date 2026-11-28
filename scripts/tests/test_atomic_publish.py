@@ -144,7 +144,10 @@ class TestCliAtomicPublish(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             root = Path(td); out = root / "out"; out.mkdir()
             batch = self._batch(root)
+            evidence = root / "empty-evidence.json"
+            evidence.write_text(json.dumps({"schema_version": "v1", "venues": {}}), encoding="utf-8")
             argv = ["--offline-dir", str(batch), "--output-dir", str(out), "--no-geocode",
+                    "--venue-evidence", str(evidence),
                     "--baseline-counts", json.dumps({c: 1 for c in STATE_NAMES})]
 
             rc1 = update_data.main(argv + ["--retrieved-at", "2026-11-28"])

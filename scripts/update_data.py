@@ -355,7 +355,24 @@ def build(args) -> None:
                 network=not args.offline_dir and not args.geocode_no_network,
                 retrieved_at=retrieved_at,
             )
-            per_state = {c: [v for v in venues_flat if v["state_code"] == c] for c in bs.BAMF_ORDER}
+
+        # ---- explicit hand-verified evidence keyed by exact venue_id.
+        # Missing file, unknown venue_id, or a verified online-registration+
+        # payment claim without BOTH verbatim quotes fails here, BEFORE any
+        # publish; the existing published group is left byte-identical.
+        evidence_path = Path(args.venue_evidence)
+        evidence_doc = bs.load_json(evidence_path, default=None)
+        if evidence_doc is None:
+            raise bs.SourceValidationError(f"venue evidence file missing or unreadable: {evidence_path}")
+        bs.apply_venue_evidence(venues_flat, evidence_doc)
+        per_state = {c: [v for v in venues_flat if v["state_code"] == c] for c in bs.BAMF_ORDER}
+
+        verified_online = [
+            v["id"] for v in venues_flat
+            if (v.get("online_registration_payment") or {}).get("status") == "verified"
+        ]
+        log(f"venue evidence: {len(evidence_doc.get('venues', {}))} explicit venue_id(s); "
+            f"online registration+payment verified: {len(verified_online)} {verified_online}")
 
         snapshot = bs.build_snapshot(per_state, source_meta=source_meta,
                                      retrieved_at=retrieved_at, id_overrides=id_overrides)
@@ -373,6 +390,14 @@ def build(args) -> None:
             "source": snapshot["source"],
             "geocode_attribution": snapshot["geocode_attribution"],
             "exam_dates_note": snapshot["exam_dates_note"],
+            "venue_evidence": {
+                "source_file": "data/venue-evidence.json",
+                "schema_version": bs.EVIDENCE_SCHEMA_VERSION,
+                "explicit_venue_ids": sorted(evidence_doc.get("venues", {})),
+                "online_registration_payment_verified": sorted(verified_online),
+                "verified_at": evidence_doc.get("verified_at"),
+                "rule": "Unknown is NOT unsupported. A verified online registration+payment claim requires verbatim exam-registration AND online-payment quotes; otherwise the build fails.",
+            },
         }
 
         # ---- everything validated; publish outputs ALL-or-NOTHING:
@@ -422,6 +447,8 @@ def main(argv=None) -> int:
     ap.add_argument("--geocode-cache", default=str(DEFAULT_GEOCODE_CACHE))
     ap.add_argument("--geocode-overrides", default=str(DEFAULT_GEOCODE_OVERRIDES))
     ap.add_argument("--id-overrides", default=str(DEFAULT_ID_OVERRIDES))
+    ap.add_argument("--venue-evidence", default=str(REPO_ROOT / "data" / "venue-evidence.json"),
+                    help="hand-verified per-venue evidence keyed by exact venue_id")
     ap.add_argument("--baseline-counts", default=None, help="JSON string or path; default: verified 2026-11-28 table")
     ap.add_argument("--approve-counts", action="store_true", help="human approval for count/date changes")
     args = ap.parse_args(argv)
