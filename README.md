@@ -1,85 +1,74 @@
 # 德国入籍考点通（Kaodian v2）
 
-静态站点：按**联邦州（Bundesland）**查询德国入籍考试（*Leben in Deutschland* / Einbürgerungstest）常见考点机构（多为 VHS 等），支持区域内筛选、关键词搜索，以及一键复制地址与联系方式。
+中文优先的静态站点 + 本地可运行的 **HTTPS 风格 REST API**：按城市、邮编或地址 + 浏览器定位查找 **德国入籍考试（Einbürgerungstest / Leben in Deutschland）考点**，按直线距离（“约”）排序，给出机构官方联系方式与 BAMF 官方来源文件。
+
+> **本站不是 BAMF**（德国联邦移民与难民局 Bundesamt für Migration und Flüchtlinge），**不办理考试报名**，不收报名资料、不接支付。考点与联系方式来自 BAMF 官方公开名单；**官方表没有考试日期/场次/报名 URL，本站不编造**；报名请向机构确认。报名与考试安排以各机构及外管局最新规定为准。
+
+实施合同见 [docs/UPGRADE-PLAN.md](docs/UPGRADE-PLAN.md) 第 3–6 节。
+
+## 许可（重要，未核实）
+
+**BAMF 尚未明确授予这 16 份名单的整表转载/转换/自动更新/API 全量查询许可。** 本仓库的完整派生快照（`venues.v1.json`）+ 原始 XLSX **仅供功能分支与 Pull Request 评审**，**未获明确许可前不要合并**；**合并会发布到 kaodian.94software.com**。许可凭据与署名核实见 `docs/UPGRADE-PLAN.md` §2。坐标为派生数据：OpenStreetMap Nominatim；数据 © OpenStreetMap contributors，ODbL 1.0。
+
+## 生产地址尚未开通
+
+**生产 API 地址 `https://api.kaodian.94software.com` 尚未开通：未申请/配置 DNS，未部署任何边缘函数，没有任何东西在该地址运行。** 本仓库只提供**可本地运行**的服务：
+
+```bash
+npm run serve-api            # http://127.0.0.1:8787
+npm run serve-api -- --https # https://127.0.0.1:8788（本地自签名开发证书，仅本地测试）
+```
+
+`GET /v1/venues/search`（契约见 `docs/UPGRADE-PLAN.md` §5 + `server/openapi.json`，OpenAPI 3.1）、`GET /openapi.json`、`GET /llms.txt`。**页面与 API 使用同一 `data_version`**（`public/data/venues.v1.json` + `manifest.json`）。测试为普通 HTTP 客户端，**不访问外网**。
 
 ## 本地开发
 
 ```bash
 npm install
-npm run dev
-```
-
-浏览器打开终端提示的本地地址即可。
-
-## 数据更新
-
-原始页面文本保存在 `data/raw-source.txt`。若你替换了该文件，可重新生成 JSON：
-
-```bash
-npm run parse-data
-```
-
-会写入 `public/data/venues.json`（16 个联邦州，约 706 条机构记录）。
-
-## 构建与预览
-
-```bash
-npm run build
+npm run dev          # Vite 静态页（本地页面地址见终端，通常 http://localhost:5173）
+npm run build        # 产物 dist/
 npm run preview
 ```
 
-产物在 `dist/`，为纯静态文件，可部署到任意静态托管。
+页面首屏：**城市、邮编或地址** + **使用我的位置**（仅在点击后请求定位权限）。有坐标按直线距离排序并标“约”；最远距离；州筛选（高级）；官方 BAMF 文件入口 + 电话/邮箱；**无报名假链接**。空输入 / 无结果 / 多义地址 / 定位失败 / 唯一结果 / 加载失败均有可操作状态。官方名单无考试日期，不按近期考试排序。
 
-## GitHub Pages 部署（当前进度）
+## 数据更新（slice 1）
 
-| 项目 | 状态 |
-|------|------|
-| 仓库 | [Jonathanthebuilder/Kaodian-V2](https://github.com/Jonathanthebuilder/Kaodian-V2) |
-| 默认站点 URL | <https://jonathanthebuilder.github.io/Kaodian-V2/>（workflow 推送成功并跑通 Actions 后生效） |
-| Pages 源 | 已设为 **GitHub Actions**（workflow） |
-| `public/CNAME` | 已包含 `kaodian.94software.com`（构建后会写入 `dist/CNAME`） |
+从 BAMF 入籍页解析 **16 个州页面**，再从州页面取**当前 XLSX**（不写死 `v=` 版本号），严格校验 HTTP/XLSX/标题州名/表头（按列名不按列号）/重复行，保留 5 位邮编前导零与空值，**按源行追溯**（source_page_url/source_file_url/source_sheet/source_row/source_document_date/source_sha256/retrieved_at）。输出：
 
-### 还需你在本机执行的一步（约 1 分钟）
-
-GitHub 要求：推送 **Actions 工作流文件**（`.github/workflows/*.yml`）时，OAuth 令牌必须带 **`workflow` 权限**。当前环境无法替你完成该授权，请在本项目目录执行：
+- `public/data/venues.v1.json` 版本化快照（schema v1；**不并入旧站 706 条**；基线 2026-11-28 = **662** 条；逐州 19,12,66,116,2,60,8,16,71,176,53,1,10,29,19,4）
+- `public/data/manifest.json`（data_version + sha256 + 16 源 + 许可状态）
+- `public/data/diff-report.json`（增删改、逐州、缺字段、重复地址、异常邮编）
+- `public/data/geocode-manual-queue.json` + `data/geocode/` + `public/data/geocode/`（派生坐标缓存；OSM Nominatim 1 req/s + 署名；失败留空进人工队列，不改 BAMF 原址）
+- `data/raw/bamf-2026-11-28/` 原始官方 XLSX + `sources.json`（仅评审）
 
 ```bash
-bash scripts/enable-workflow-push.sh
+pip install -r scripts/requirements.txt        # openpyxl
+python3 scripts/update_data.py --retrieved-at 2026-11-28                         # 在线：BAMF + 缓存地理编码
+python3 scripts/update_data.py --retrieved-at 2026-11-28 --no-geocode            # 在线不地理编码
+# 离线重跑已提交批次（不访问外网）：
+python3 scripts/update_data.py --retrieved-at 2026-11-28 --offline-dir data/raw/bamf-2026-11-28
 ```
 
-脚本会：`gh auth refresh -s workflow`（在浏览器确认一次）→ `git push origin main`，把**已包含** `deploy.yml` 的提交推上去。推送成功后，在 **Actions** 里等待绿色勾，即可访问上面的 `github.io` 地址。
+**原子化 + 失败保留旧版**：任一下载失败、HTTP 非 200、非 XLSX、不可读工作簿、标题州名不符、**表头变化**、重复源行、异常行、少州、计数与基线不符（需 `--approve-counts`）、源日期回退 → **命令非零退出，不更新已有快照，不刷新 `retrieved_at`/`data_date`**。地理编码失败不让命令失败（坐标留空进人工队列）。取得许可前只支持人工触发，不做定时抓取。
 
-若你更习惯手动操作，等价命令为：
+## Agent 接口（slice 3）
+
+见 `public/llms.txt`（`/llms.txt`）。`GET /v1/venues/search`：`address` / `postal_code` / `lat`+`lon` 三选一；`from_date`+`to_date` 成对可选；`max_distance_km`；`limit`(1–50,默认10)。日期**不过滤**：`date_constraint_applied=false`、`date_fit=unknown`、`warnings` 含 `EXAM_DATES_NOT_IN_SOURCE`。`official_registration_url` 仅在确认为官方报名页时填，否则 `null`；`provider_url` 可空。`distance_km` 球面直线 km（“约”，非行车），无坐标排后，设最远距离时排除无坐标与超限并说明。400/409/422/503。OpenAPI 3.1 `server/openapi.json`。
+
+## 测试
 
 ```bash
-gh auth refresh -h github.com -s workflow
-git push origin main
+npm test
+# = test:unit (Node) + test:api (HTTP) + test:data (Python unittest) + test:geocode
 ```
 
-### 绑定原域名 `kaodian.94software.com`
+数据测试构造合成 XLSX 夹具，**不访问外网**；API 测试用普通 HTTP 客户端对本地服务，**不访问外网**。
 
-1. 在仓库 **Settings → Pages → Custom domain** 填写 `kaodian.94software.com` 并保存（与 `public/CNAME` 一致）。
-2. 在 DNS 服务商处为子域名添加 **CNAME**：主机名 `kaodian` → 目标 **`jonathanthebuilder.github.io`**（不要加 `https://`）。
-3. 等待校验通过后在 Pages 中勾选 **Enforce HTTPS**。
+## 旧数据（保留，不并入）
 
-`vite.config.ts` 已使用 **`base: './'`**，`github.io/仓库名` 与自定义域名根路径均可正常加载静态资源与数据。
+`public/data/venues.json` 为旧站 706 条整理文本，**不与 BAMF 快照合并**，页面不再使用。`scripts/parse_source.py` + `data/raw-source.txt` 保留用于旧数据再生，不再作为事实来源。
 
----
+## GitHub Pages 部署（既有，不在本升级触发）
 
-## 其他托管（可选）
-
-| 平台 | 说明 |
-|------|------|
-| [Cloudflare Pages](https://pages.cloudflare.com/) | 连接 Git 或上传 `dist` |
-| [Netlify](https://www.netlify.com/) | 构建命令 `npm run build`，目录 `dist` |
-
-本站无服务端接口，无需数据库或 Node 运行时。
-
-## 技术栈
-
-- [Vite](https://vitejs.dev/) + TypeScript
-- 无前端框架，便于长期维护与托管
-
-## 免责声明
-
-考点与联系方式来自公开整理，**报名与考试安排以各机构及外管局最新规定为准**。
+`.github/workflows/deploy.yml` 在推送 `main`/`master` 后构建并部署 Pages；本升级**不合并/不推送 main/master，不触发 Pages**。功能分支 + PR 评审；**未确认 BAMF 许可前不要合并**（合并会发布到 kaodian.94software.com）。
