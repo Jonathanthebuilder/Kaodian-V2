@@ -583,81 +583,105 @@ def compare_snapshots(old: dict | None, new: dict) -> dict:
 
 
 
-def atomic_publish_group(outputs, replace_fn=None):
-    """Publish a group of outputs ALL-or-NOTHING.
+POINTER_NAME = "CURRENT.json"
+VERSIONS_DIR = "versions"
 
-    outputs: list of (Path, bytes). Each output is written to a temp file first,
-    then renamed into place. If ANY step fails (temp write OR rename), roll back:
-    restore previous bytes (or remove newly created files) and remove temps.
-    On success all outputs are updated together; on failure every target is
-    exactly as before. Nothing half-old-half-new is left on disk.
+
+def read_published_pointer(dest_dir) -> dict | None:
+    """Readers read ONLY the single pointer to a complete published group."""
+    return load_json(Path(dest_dir) / POINTER_NAME, default=None)
+
+
+def published_group_dir(dest_dir) -> Path | None:
+    """Resolve the published group directory from the single pointer."""
+    ptr = read_published_pointer(dest_dir)
+    if not ptr or not ptr.get("group"):
+        return None
+    return Path(dest_dir) / ptr["group"]
+
+
+def atomic_publish_group(outputs, *, dest_dir, version, replace_fn=None, pointer_name=POINTER_NAME):
+    """Publish a group ALL-or-NOTHING via a staging directory + ONE pointer swap.
+
+    outputs: list of (name, bytes) for files inside the group. Nothing published
+    is individually replaced. The whole new group is written to a staging
+    directory that readers do NOT read, then the staging directory is atomically
+    renamed to versions/<version>, and finally a SINGLE pointer (CURRENT.json)
+    is atomically replaced once to point at the new complete group. Readers read
+    only the pointer-pointed group. If anything fails or the process dies before
+    the pointer swap, the old pointer + old group remain byte-identical; no
+    half-old-half-new mixed version is readable; staging leftovers are removed.
+
+    replace_fn is injectable for tests; pointer swap uses real os.replace.
     """
     replace = replace_fn or os.replace
-    outputs = [(Path(p), bytes(d)) for p, d in outputs]
-    # snapshot old state BEFORE any change
-    old = {}
-    for p, _ in outputs:
-        try:
-            old[p] = p.read_bytes() if p.exists() else None
-        except OSError:
-            old[p] = None
-    tmps = [p.with_name(p.name + ".tmp-publish") for p, _ in outputs]
+    dest_dir = Path(dest_dir)
+    version = str(version)
+    outputs = [(str(name), bytes(data)) for name, data in outputs]
 
-    def cleanup_tmps():
-        for t in tmps:
-            try:
-                if t.exists():
-                    t.unlink()
-            except OSError:
-                pass
+    versions_root = dest_dir / VERSIONS_DIR
+    staging = versions_root / f".staging-{version}-{os.getpid()}"
+    versioned = versions_root / version
+    pointer_path = dest_dir / pointer_name
 
-    def restore(p, old_bytes):
-        """Restore one target to its previous bytes (or remove it). Real os.replace."""
+    # remember old pointer to restore if anything goes wrong
+    old_pointer_bytes = pointer_path.read_bytes() if pointer_path.exists() else None
+
+    def cleanup_staging():
         try:
-            if old_bytes is None:
-                if p.exists():
-                    p.unlink()
-            else:
-                tmp = p.with_name(p.name + ".rollback")
-                with open(tmp, "wb") as f:
-                    f.write(old_bytes)
-                os.replace(tmp, p)
+            if staging.exists():
+                import shutil
+                shutil.rmtree(staging, ignore_errors=True)
         except OSError:
-            # last resort: direct write
-            try:
-                if old_bytes is None:
-                    if p.exists():
-                        p.unlink()
-                else:
-                    p.write_bytes(old_bytes)
-            except OSError:
-                pass
-        finally:
-            try:
-                rb = p.with_name(p.name + ".rollback")
-                if rb.exists():
-                    rb.unlink()
-            except OSError:
-                pass
+            pass
 
     try:
-        # phase 1: write temps (nothing published yet)
-        for (p, data), tmp in zip(outputs, tmps):
-            p.parent.mkdir(parents=True, exist_ok=True)
+        # phase 1: write the ENTIRE new group into an unread staging directory
+        cleanup_staging()
+        staging.mkdir(parents=True, exist_ok=True)
+        for name, data in outputs:
+            tmp = staging / name
             with open(tmp, "wb") as f:
                 f.write(data)
                 f.flush()
                 os.fsync(f.fileno())
-        # phase 2: rename all into place
-        for (p, _), tmp in zip(outputs, tmps):
-            replace(tmp, p)
+        # phase 2: atomically rename staging -> versioned (one rename, complete group).
+        # version == content hash, so an existing versioned dir holds identical
+        # content; never destroy a published group. Old group stays until pointer swap.
+        versions_root.mkdir(parents=True, exist_ok=True)
+        if not versioned.exists():
+            replace(staging, versioned)
+        else:
+            cleanup_staging()
+        # phase 3: SINGLE atomic pointer swap; readers see old or new whole group, never mixed
+        pointer_payload = json.dumps(
+            {"data_version": version, "group": f"{VERSIONS_DIR}/{version}", "pointer": pointer_name},
+            ensure_ascii=False, sort_keys=True,
+        ).encode("utf-8")
+        pointer_tmp = pointer_path.with_name(pointer_name + ".tmp")
+        with open(pointer_tmp, "wb") as f:
+            f.write(pointer_payload)
+            f.flush()
+            os.fsync(f.fileno())
+        replace(pointer_tmp, pointer_path)  # <--- the one atomic commit
     except BaseException:
-        # rollback every target to original; restore with REAL os.replace
-        for p, _ in outputs:
-            restore(p, old.get(p))
-        cleanup_tmps()
+        # restore old pointer; old published group was never touched
+        try:
+            if old_pointer_bytes is None:
+                if pointer_path.exists():
+                    pointer_path.unlink()
+            else:
+                pointer_path.write_bytes(old_pointer_bytes)
+        except OSError:
+            pass
+        try:
+            if (pointer_path.with_name(pointer_name + ".tmp")).exists():
+                pointer_path.with_name(pointer_name + ".tmp").unlink()
+        except OSError:
+            pass
+        cleanup_staging()
         raise
-    cleanup_tmps()
+    cleanup_staging()
 
 
 def atomic_write_bytes(path: Path, data: bytes) -> None:

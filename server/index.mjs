@@ -22,10 +22,23 @@ function readJson(path) {
 
 function loadSnapshot(dataDir) {
   const dataRoot = join(dataDir, "data");
-  const snap = readJson(join(dataRoot, "venues.v1.json"));
-  const manifest = readJson(join(dataRoot, "manifest.json"));
+  // readers read ONLY the single atomic pointer (CURRENT.json) to a complete versioned group
+  let groupRel; let ptr = null;
+  if (existsSync(join(dataRoot, "CURRENT.json"))) {
+    ptr = readJson(join(dataRoot, "CURRENT.json"));
+    if (!ptr || !ptr.group) throw new Error("invalid CURRENT.json pointer");
+    groupRel = ptr.group;
+  } else {
+    groupRel = "."; // legacy flat layout fallback
+  }
+  const groupDir = join(dataRoot, groupRel);
+  const snap = readJson(join(groupDir, "venues.v1.json"));
+  const manifest = readJson(join(groupDir, "manifest.json"));
   if (snap.data_version !== manifest.data_version) {
     throw new Error(`snapshot version mismatch: venues.v1.json=${snap.data_version} manifest=${manifest.data_version}`);
+  }
+  if (ptr && ptr.data_version && ptr.data_version !== snap.data_version) {
+    throw new Error(`pointer data_version ${ptr.data_version} != group ${snap.data_version}`);
   }
   if (snap.schema_version !== "v1" || manifest.schema_version !== "v1") throw new Error("unsupported schema_version");
   return { snap, manifest, dataRoot };

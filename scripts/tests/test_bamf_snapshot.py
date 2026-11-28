@@ -259,6 +259,11 @@ class TestParseXlsx(unittest.TestCase):
                                    source_document_date="d", source_sha256="h", retrieved_at="r")
 
 
+def published(out, name):
+    ptr = json.loads((Path(out) / "CURRENT.json").read_text())
+    return Path(out) / ptr["group"] / name
+
+
 class TestCli(unittest.TestCase):
     """End-to-end CLI tests on a synthetic 16-state offline batch."""
 
@@ -288,9 +293,9 @@ class TestCli(unittest.TestCase):
             batch = self._make_batch(root)
             r = self._run(batch, out, baseline={c: 1 for c in STATE_NAMES})
             self.assertEqual(r.returncode, 0, r.stderr + r.stdout)
-            snap = json.loads((out / "venues.v1.json").read_text())
-            manifest = json.loads((out / "manifest.json").read_text())
-            diff = json.loads((out / "diff-report.json").read_text())
+            snap = json.loads((published(out, "venues.v1.json")).read_text())
+            manifest = json.loads((published(out, "manifest.json")).read_text())
+            diff = json.loads((published(out, "diff-report.json")).read_text())
             self.assertEqual(snap["schema_version"], "v1")
             self.assertEqual(manifest["data_version"], snap["data_version"])
             self.assertEqual(len(snap["venues"]), 16)
@@ -314,15 +319,15 @@ class TestCli(unittest.TestCase):
             batch = self._make_batch(root)
             r1 = self._run(batch, out, baseline={c: 1 for c in STATE_NAMES})
             self.assertEqual(r1.returncode, 0, r1.stderr)
-            snap_path = out / "venues.v1.json"
+            snap_path = published(out, "venues.v1.json")
             before = snap_path.read_bytes()
-            manifest_before = (out / "manifest.json").read_bytes()
+            manifest_before = (published(out, "manifest.json")).read_bytes()
             # break one download: remove one state file
             (batch / "BE.xlsx").unlink()
             r2 = self._run(batch, out, baseline={c: 1 for c in STATE_NAMES})
             self.assertNotEqual(r2.returncode, 0)
             self.assertEqual(snap_path.read_bytes(), before)
-            self.assertEqual((out / "manifest.json").read_bytes(), manifest_before)
+            self.assertEqual((published(out, "manifest.json")).read_bytes(), manifest_before)
 
     def test_header_change_fails_nonzero_and_keeps_existing_snapshot(self):
         with tempfile.TemporaryDirectory() as td:
@@ -330,15 +335,15 @@ class TestCli(unittest.TestCase):
             batch = self._make_batch(root)
             r1 = self._run(batch, out, baseline={c: 1 for c in STATE_NAMES})
             self.assertEqual(r1.returncode, 0, r1.stderr)
-            snap_path = out / "venues.v1.json"
-            before = snap_path.read_bytes(); mf = (out / "manifest.json").read_bytes()
+            snap_path = published(out, "venues.v1.json")
+            before = snap_path.read_bytes(); mf = (published(out, "manifest.json")).read_bytes()
             # rewrite one state with renamed header
             make_xlsx(batch / "BE.xlsx", "BE", header=HEADER[:-1] + ["Email"],
                       data_rows=[base_row()])
             r2 = self._run(batch, out, baseline={c: 1 for c in STATE_NAMES})
             self.assertNotEqual(r2.returncode, 0)
             self.assertEqual(snap_path.read_bytes(), before)
-            self.assertEqual((out / "manifest.json").read_bytes(), mf)
+            self.assertEqual((published(out, "manifest.json")).read_bytes(), mf)
 
     def test_count_regression_fails_and_keeps_snapshot(self):
         with tempfile.TemporaryDirectory() as td:
@@ -346,12 +351,12 @@ class TestCli(unittest.TestCase):
             batch = self._make_batch(root, counts={c: 1 for c in STATE_NAMES})
             r1 = self._run(batch, out, baseline={c: 1 for c in STATE_NAMES})
             self.assertEqual(r1.returncode, 0, r1.stderr)
-            before = (out / "venues.v1.json").read_bytes()
+            before = (published(out, "venues.v1.json")).read_bytes()
             # reduce BE to zero rows
             make_xlsx(batch / "BE.xlsx", "BE", data_rows=[])
             r2 = self._run(batch, out, baseline={c: 1 for c in STATE_NAMES})
             self.assertNotEqual(r2.returncode, 0)
-            self.assertEqual((out / "venues.v1.json").read_bytes(), before)
+            self.assertEqual((published(out, "venues.v1.json")).read_bytes(), before)
 
     def test_retrieved_at_not_bumped_on_failure(self):
         with tempfile.TemporaryDirectory() as td:
@@ -361,7 +366,7 @@ class TestCli(unittest.TestCase):
             (batch / "BE.xlsx").unlink()
             r = self._run(batch, out, baseline={c: 1 for c in STATE_NAMES}, retrieved_at="2027-01-01")
             self.assertNotEqual(r.returncode, 0)
-            manifest = json.loads((out / "manifest.json").read_text())
+            manifest = json.loads((published(out, "manifest.json")).read_text())
             self.assertEqual(manifest["retrieved_at"], "2026-11-28")
 
     def test_diff_report_added_removed_changed(self):
@@ -376,7 +381,7 @@ class TestCli(unittest.TestCase):
             r = self._run(batch, out, baseline={c: 1 for c in STATE_NAMES})
             # counts unchanged so no anomaly; diff vs existing snapshot shows change
             self.assertEqual(r.returncode, 0, r.stderr)
-            diff = json.loads((out / "diff-report.json").read_text())
+            diff = json.loads((published(out, "diff-report.json")).read_text())
             self.assertTrue(any(ch["field"] == "phone" for ch in diff["changed"]))
 
 

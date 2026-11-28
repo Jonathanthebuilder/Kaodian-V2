@@ -229,10 +229,10 @@ def build(args) -> None:
     output_dir = Path(args.output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
 
-    snap_path = output_dir / "venues.v1.json"
-    manifest_path = output_dir / "manifest.json"
-    diff_path = output_dir / "diff-report.json"
-    queue_path = output_dir / "geocode-manual-queue.json"
+    # published group is versioned + read via a single pointer (CURRENT.json);
+    # readers read only the pointer-pointed complete group.
+    published_dir = bs.published_group_dir(output_dir)
+    snap_path = (published_dir / "venues.v1.json") if published_dir else (output_dir / "venues.v1.json")
     previous = bs.load_json(snap_path, default=None)
 
     id_overrides = bs.load_json(Path(args.id_overrides), default={}) or {}
@@ -375,35 +375,37 @@ def build(args) -> None:
             "exam_dates_note": snapshot["exam_dates_note"],
         }
 
-        # ---- everything validated; publish outputs ALL-or-NOTHING (atomic group)
+        # ---- everything validated; publish outputs ALL-or-NOTHING:
+        #      staging dir + single atomic pointer swap (readers read only CURRENT.json)
         payload_snap = (json.dumps(snapshot, ensure_ascii=False, indent=1, sort_keys=True) + "\n").encode("utf-8")
         payload_manifest = (json.dumps(manifest, ensure_ascii=False, indent=1, sort_keys=True) + "\n").encode("utf-8")
         payload_diff = (json.dumps(diff, ensure_ascii=False, indent=1, sort_keys=True) + "\n").encode("utf-8")
         payload_queue = (json.dumps(manual_queue, ensure_ascii=False, indent=1, sort_keys=True) + "\n").encode("utf-8")
 
-        outputs: list[tuple[Path, bytes]] = [
-            (snap_path, payload_snap),
-            (manifest_path, payload_manifest),
-            (diff_path, payload_diff),
-            (queue_path, payload_queue),
+        outputs: list[tuple[str, bytes]] = [
+            ("venues.v1.json", payload_snap),
+            ("manifest.json", payload_manifest),
+            ("diff-report.json", payload_diff),
+            ("geocode-manual-queue.json", payload_queue),
         ]
+        bs.atomic_publish_group(outputs, dest_dir=output_dir, version=snapshot["data_version"], replace_fn=REPLACE)
+        # raw official XLSX (traceability) written only after the snapshot group is published
         if _deferred_raw is not None:
             raw_root, pending, srcs = _deferred_raw
             raw_root.mkdir(parents=True, exist_ok=True)
             for code, blob in pending.items():
-                outputs.append((raw_root / f"{code}.xlsx", blob))
-            outputs.append((raw_root / "sources.json",
-                            json.dumps(srcs, ensure_ascii=False, indent=1, sort_keys=True).encode("utf-8") + b"\n"))
-        bs.atomic_publish_group(outputs, replace_fn=REPLACE)
+                bs.atomic_write_bytes(raw_root / f"{code}.xlsx", blob)
+            bs.atomic_write_bytes(raw_root / "sources.json",
+                                  json.dumps(srcs, ensure_ascii=False, indent=1, sort_keys=True).encode("utf-8") + b"\n")
         if not args.no_geocode:
             build_postal_and_city_caches(snapshot["venues"], REPO_ROOT / "data" / "geocode")
             build_postal_and_city_caches(snapshot["venues"], output_dir / "geocode")
 
         log(f"OK data_version={snapshot['data_version']} total={snapshot['counts']['total']}")
         log(f"per_state={json.dumps(snapshot['counts']['per_state'])}")
-        log(f"wrote {snap_path}, {manifest_path}, {diff_path}")
+        log(f"wrote versioned group under {output_dir}/versions/{snapshot['data_version']} + {output_dir}/{bs.POINTER_NAME}")
         if manual_queue:
-            log(f"geocode manual queue: {len(manual_queue)} (see {queue_path})")
+            log(f"geocode manual queue: {len(manual_queue)} (see {output_dir}/{bs.VERSIONS_DIR}/{snapshot['data_version']}/geocode-manual-queue.json)")
     finally:
         if tmpdir_obj is not None:
             tmpdir_obj.cleanup()
