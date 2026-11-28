@@ -152,10 +152,12 @@ CLAIM_RESTRICTION_RE = re.compile(
     r"bar|barzahlung|bargeld)\b"
 )
 # Sentence/clause boundary. A claim may not be assembled from an earlier
-# "Online-Anmeldung"/"Online-Zahlung" plus a later "möglich". Commas are
-# boundaries too: "Online-Anmeldung, persönliche Anmeldung ist möglich" is two
-# fragments, not a statement that online registration is possible.
-CLAIM_SENTENCE_SPLIT_RE = re.compile(r"[.,!?;:\n]+")
+# "Online-Anmeldung"/"Online-Zahlung" plus a later "möglich". Commas and dashes
+# are boundaries too: "Online-Anmeldung, ..." / "Online-Anmeldung — ..." are
+# fragments, not a statement that online registration is possible. Only true
+# clause dashes (en/em dash, horizontal bar, double hyphen) split; a single
+# hyphen inside "Online-Anmeldung" stays intact.
+CLAIM_SENTENCE_SPLIT_RE = re.compile(r"[.,!?;:\n\u2012-\u2015]+|--+")
 REG_ONLINE_RE = re.compile(r"\bonline\b.{0,60}\banmeld\w*|\banmeld\w*.{0,60}\bonline\b")
 REG_AFFIRMATIVE_RE = re.compile(
     r"\b(möglich|moeglich|jederzeit|kann|können|koennen|erfolgt|erfolgen|"
@@ -174,13 +176,15 @@ PAY_AFFIRMATIVE_RE = re.compile(
 def _claim_sentences(text: str) -> list[str]:
     """Split a quote into complete sentences/clauses for claim checks only.
 
-    The stored quote itself is never altered. Splitting on sentence punctuation
-    AND commas prevents an earlier fragment ("Online-Anmeldung,") from being
-    combined with a later affirmative word ("möglich") into a claim the page
-    never made.
+    The stored quote itself is never altered. Splitting on sentence punctuation,
+    commas AND clause dashes prevents an earlier fragment ("Online-Anmeldung," /
+    "Online-Anmeldung —") from being combined with a later affirmative word
+    ("möglich") into a claim the page never made. Single hyphens inside
+    compounds (Online-Anmeldung, Online-Formular) are preserved.
     """
     s = text.replace("\xa0", " ")
-    s = re.sub(r"[\u2010-\u2015]", "-", s)
+    # normalize only true hyphens; keep en/em dashes for the split regex
+    s = s.replace("\u2010", "-").replace("\u2011", "-")
     parts = CLAIM_SENTENCE_SPLIT_RE.split(s)
     return [re.sub(r"\s+", " ", p).strip().lower() for p in parts if p.strip()]
 
