@@ -34,6 +34,9 @@ sys.path.insert(0, str(SCRIPT_DIR))
 import bamf_snapshot as bs  # noqa: E402
 
 REPO_ROOT = SCRIPT_DIR.parent
+
+# injectable for tests; atomic group rename uses real os.replace for rollback
+REPLACE = os.replace
 USER_AGENT = "kaodian-upgrade/1.0 (+https://github.com/Jonathanthebuilder/Kaodian-V2; contact zhao.jonathan@gmail.com)"
 DEFAULT_ID_OVERRIDES = REPO_ROOT / "data" / "id-overrides.json"
 DEFAULT_GEOCODE_CACHE = REPO_ROOT / "data" / "geocode" / "nominatim-cache.json"
@@ -372,23 +375,26 @@ def build(args) -> None:
             "exam_dates_note": snapshot["exam_dates_note"],
         }
 
-        # ---- everything validated; atomically write outputs
+        # ---- everything validated; publish outputs ALL-or-NOTHING (atomic group)
+        payload_snap = (json.dumps(snapshot, ensure_ascii=False, indent=1, sort_keys=True) + "\n").encode("utf-8")
+        payload_manifest = (json.dumps(manifest, ensure_ascii=False, indent=1, sort_keys=True) + "\n").encode("utf-8")
+        payload_diff = (json.dumps(diff, ensure_ascii=False, indent=1, sort_keys=True) + "\n").encode("utf-8")
+        payload_queue = (json.dumps(manual_queue, ensure_ascii=False, indent=1, sort_keys=True) + "\n").encode("utf-8")
+
+        outputs: list[tuple[Path, bytes]] = [
+            (snap_path, payload_snap),
+            (manifest_path, payload_manifest),
+            (diff_path, payload_diff),
+            (queue_path, payload_queue),
+        ]
         if _deferred_raw is not None:
             raw_root, pending, srcs = _deferred_raw
             raw_root.mkdir(parents=True, exist_ok=True)
             for code, blob in pending.items():
-                bs.atomic_write_bytes(raw_root / f"{code}.xlsx", blob)
-            bs.atomic_write_bytes(raw_root / "sources.json",
-                                  json.dumps(srcs, ensure_ascii=False, indent=1, sort_keys=True).encode("utf-8") + b"\n")
-        payload_snap = json.dumps(snapshot, ensure_ascii=False, indent=1, sort_keys=True) + "\n"
-        payload_manifest = json.dumps(manifest, ensure_ascii=False, indent=1, sort_keys=True) + "\n"
-        payload_diff = json.dumps(diff, ensure_ascii=False, indent=1, sort_keys=True) + "\n"
-        payload_queue = json.dumps(manual_queue, ensure_ascii=False, indent=1, sort_keys=True) + "\n"
-
-        bs.atomic_write_bytes(snap_path, payload_snap.encode("utf-8"))
-        bs.atomic_write_bytes(manifest_path, payload_manifest.encode("utf-8"))
-        bs.atomic_write_bytes(diff_path, payload_diff.encode("utf-8"))
-        bs.atomic_write_bytes(queue_path, payload_queue.encode("utf-8"))
+                outputs.append((raw_root / f"{code}.xlsx", blob))
+            outputs.append((raw_root / "sources.json",
+                            json.dumps(srcs, ensure_ascii=False, indent=1, sort_keys=True).encode("utf-8") + b"\n"))
+        bs.atomic_publish_group(outputs, replace_fn=REPLACE)
         if not args.no_geocode:
             build_postal_and_city_caches(snapshot["venues"], REPO_ROOT / "data" / "geocode")
             build_postal_and_city_caches(snapshot["venues"], output_dir / "geocode")

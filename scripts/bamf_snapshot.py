@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
 import unicodedata
 import urllib.parse
@@ -578,6 +579,85 @@ def compare_snapshots(old: dict | None, new: dict) -> dict:
         "anomalous_postal": anomalous_postal,
         "empty_postal": empty_postal,
     }
+
+
+
+
+def atomic_publish_group(outputs, replace_fn=None):
+    """Publish a group of outputs ALL-or-NOTHING.
+
+    outputs: list of (Path, bytes). Each output is written to a temp file first,
+    then renamed into place. If ANY step fails (temp write OR rename), roll back:
+    restore previous bytes (or remove newly created files) and remove temps.
+    On success all outputs are updated together; on failure every target is
+    exactly as before. Nothing half-old-half-new is left on disk.
+    """
+    replace = replace_fn or os.replace
+    outputs = [(Path(p), bytes(d)) for p, d in outputs]
+    # snapshot old state BEFORE any change
+    old = {}
+    for p, _ in outputs:
+        try:
+            old[p] = p.read_bytes() if p.exists() else None
+        except OSError:
+            old[p] = None
+    tmps = [p.with_name(p.name + ".tmp-publish") for p, _ in outputs]
+
+    def cleanup_tmps():
+        for t in tmps:
+            try:
+                if t.exists():
+                    t.unlink()
+            except OSError:
+                pass
+
+    def restore(p, old_bytes):
+        """Restore one target to its previous bytes (or remove it). Real os.replace."""
+        try:
+            if old_bytes is None:
+                if p.exists():
+                    p.unlink()
+            else:
+                tmp = p.with_name(p.name + ".rollback")
+                with open(tmp, "wb") as f:
+                    f.write(old_bytes)
+                os.replace(tmp, p)
+        except OSError:
+            # last resort: direct write
+            try:
+                if old_bytes is None:
+                    if p.exists():
+                        p.unlink()
+                else:
+                    p.write_bytes(old_bytes)
+            except OSError:
+                pass
+        finally:
+            try:
+                rb = p.with_name(p.name + ".rollback")
+                if rb.exists():
+                    rb.unlink()
+            except OSError:
+                pass
+
+    try:
+        # phase 1: write temps (nothing published yet)
+        for (p, data), tmp in zip(outputs, tmps):
+            p.parent.mkdir(parents=True, exist_ok=True)
+            with open(tmp, "wb") as f:
+                f.write(data)
+                f.flush()
+                os.fsync(f.fileno())
+        # phase 2: rename all into place
+        for (p, _), tmp in zip(outputs, tmps):
+            replace(tmp, p)
+    except BaseException:
+        # rollback every target to original; restore with REAL os.replace
+        for p, _ in outputs:
+            restore(p, old.get(p))
+        cleanup_tmps()
+        raise
+    cleanup_tmps()
 
 
 def atomic_write_bytes(path: Path, data: bytes) -> None:
