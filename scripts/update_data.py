@@ -237,6 +237,7 @@ def build(args) -> None:
     per_state: dict[str, list[dict]] = {}
     source_meta: dict[str, dict] = {}
     tmpdir_obj = None
+    _deferred_raw = None
     try:
         if args.offline_dir:
             batch_dir = Path(args.offline_dir)
@@ -271,6 +272,7 @@ def build(args) -> None:
             raw_root.mkdir(parents=True, exist_ok=True)
             tmpdir_obj = tempfile.TemporaryDirectory(prefix="kaodian-bamf-")
             tmpdir = Path(tmpdir_obj.name)
+            _raw_pending: dict[str, bytes] = {}
             collected_sources = {}
             for page_url, code in state_links:
                 page_html = http_get(page_url).decode("utf-8", "replace")
@@ -282,13 +284,12 @@ def build(args) -> None:
                 sha = sha256_bytes(xlsx_bytes)
                 tmp_xlsx = tmpdir / f"{code}.xlsx"
                 tmp_xlsx.write_bytes(xlsx_bytes)
+                _raw_pending[code] = xlsx_bytes
                 records = bs.parse_xlsx_file(
                     tmp_xlsx, code, source_file_url=info["source_file_url"],
                     source_page_url=page_url, source_document_date=info["source_document_date"],
                     source_sha256=sha, retrieved_at=retrieved_at,
                 )
-                # keep raw official file for traceability (feature branch review; license unverified)
-                (raw_root / f"{code}.xlsx").write_bytes(xlsx_bytes)
                 per_state[code] = records
                 source_meta[code] = {
                     "state_code": code, "state_name_de": bs.STATE_NAMES[code],
@@ -299,8 +300,7 @@ def build(args) -> None:
                     "source_page_url": page_url, "source_file_url": info["source_file_url"],
                     "source_document_date": info["source_document_date"], "source_sha256": sha,
                 }
-            src_file = raw_root / "sources.json"
-            src_file.write_text(json.dumps(collected_sources, ensure_ascii=False, indent=1, sort_keys=True), encoding="utf-8")
+            _deferred_raw = (raw_root, _raw_pending, collected_sources)
 
         # ---- SN geographic anomaly flag (keep in official state; manual review)
         for v in per_state.get("SN", []):
@@ -373,6 +373,13 @@ def build(args) -> None:
         }
 
         # ---- everything validated; atomically write outputs
+        if _deferred_raw is not None:
+            raw_root, pending, srcs = _deferred_raw
+            raw_root.mkdir(parents=True, exist_ok=True)
+            for code, blob in pending.items():
+                bs.atomic_write_bytes(raw_root / f"{code}.xlsx", blob)
+            bs.atomic_write_bytes(raw_root / "sources.json",
+                                  json.dumps(srcs, ensure_ascii=False, indent=1, sort_keys=True).encode("utf-8") + b"\n")
         payload_snap = json.dumps(snapshot, ensure_ascii=False, indent=1, sort_keys=True) + "\n"
         payload_manifest = json.dumps(manifest, ensure_ascii=False, indent=1, sort_keys=True) + "\n"
         payload_diff = json.dumps(diff, ensure_ascii=False, indent=1, sort_keys=True) + "\n"
