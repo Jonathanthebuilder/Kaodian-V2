@@ -7,7 +7,14 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "parse-data": "python3 scripts/parse_source.py"
+    "parse-data": "python3 scripts/parse_source.py",
+    "serve-api": "node server/index.mjs",
+    "test": "npm run test:unit && npm run test:api && npm run test:data && npm run test:geocode",
+    "test:unit": "node --test server/tests/search.test.mjs",
+    "test:api": "node --test server/tests/http.test.mjs",
+    "test:data": "python3 -m unittest discover -s scripts/tests -p test_*.py",
+    "test:build": "npm run build",
+    "test:geocode": "node --test src/geocode.test.ts"
   },
   "devDependencies": {
     "typescript": "^5.7.2",

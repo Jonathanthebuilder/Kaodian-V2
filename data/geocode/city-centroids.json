@@ -1,0 +1,4370 @@
+{
+ "aachen": {
+  "lat": 50.775421,
+  "lon": 6.089266,
+  "n": 3,
+  "name": "Aachen",
+  "state_code": "NW"
+ },
+ "aalen": {
+  "lat": 48.836829,
+  "lon": 10.092144,
+  "n": 1,
+  "name": "Aalen",
+  "state_code": "BW"
+ },
+ "ahaus": {
+  "lat": 52.077461,
+  "lon": 7.003269,
+  "n": 1,
+  "name": "Ahaus",
+  "state_code": "NW"
+ },
+ "ahlen": {
+  "lat": 51.762457,
+  "lon": 7.888791,
+  "n": 1,
+  "name": "Ahlen",
+  "state_code": "NW"
+ },
+ "aichach": {
+  "lat": 48.458956,
+  "lon": 11.129585,
+  "n": 1,
+  "name": "Aichach",
+  "state_code": "BY"
+ },
+ "alsdorf": {
+  "lat": 50.876247,
+  "lon": 6.159048,
+  "n": 1,
+  "name": "Alsdorf",
+  "state_code": "NW"
+ },
+ "alsfeld": {
+  "lat": 50.754786,
+  "lon": 9.271091,
+  "n": 1,
+  "name": "Alsfeld",
+  "state_code": "HE"
+ },
+ "altoetting": {
+  "lat": 48.229033,
+  "lon": 12.679564,
+  "n": 1,
+  "name": "Altötting",
+  "state_code": "BY"
+ },
+ "altötting": {
+  "lat": 48.229033,
+  "lon": 12.679564,
+  "n": 1,
+  "name": "Altötting",
+  "state_code": "BY"
+ },
+ "alzey": {
+  "lat": 49.741898,
+  "lon": 8.101834,
+  "n": 1,
+  "name": "Alzey",
+  "state_code": "RP"
+ },
+ "amberg": {
+  "lat": 49.441013,
+  "lon": 11.855385,
+  "n": 1,
+  "name": "Amberg",
+  "state_code": "BY"
+ },
+ "andernach": {
+  "lat": 50.438323,
+  "lon": 7.403541,
+  "n": 1,
+  "name": "Andernach",
+  "state_code": "RP"
+ },
+ "anklam": {
+  "lat": 53.855337,
+  "lon": 13.688055,
+  "n": 1,
+  "name": "Anklam",
+  "state_code": "MV"
+ },
+ "ansbach": {
+  "lat": 49.299042,
+  "lon": 10.567344,
+  "n": 2,
+  "name": "Ansbach",
+  "state_code": "BY"
+ },
+ "arnstorf": {
+  "lat": 48.560844,
+  "lon": 12.817082,
+  "n": 1,
+  "name": "Arnstorf",
+  "state_code": "BY"
+ },
+ "aschaffenburg": {
+  "lat": 49.980618,
+  "lon": 9.151646,
+  "n": 2,
+  "name": "Aschaffenburg",
+  "state_code": "BY"
+ },
+ "aue": {
+  "lat": 50.58594,
+  "lon": 12.70582,
+  "n": 1,
+  "name": "Aue",
+  "state_code": "SN"
+ },
+ "augsburg": {
+  "lat": 48.365172,
+  "lon": 10.905333,
+  "n": 1,
+  "name": "Augsburg",
+  "state_code": "BY"
+ },
+ "aurich": {
+  "lat": 53.4591,
+  "lon": 7.45258,
+  "n": 1,
+  "name": "Aurich",
+  "state_code": "NI"
+ },
+ "backnang": {
+  "lat": 48.944709,
+  "lon": 9.430069,
+  "n": 1,
+  "name": "Backnang",
+  "state_code": "BW"
+ },
+ "bad belzig": {
+  "lat": 52.144728,
+  "lon": 12.583549,
+  "n": 1,
+  "name": "Bad Belzig",
+  "state_code": "BB"
+ },
+ "bad doberan": {
+  "lat": 54.109324,
+  "lon": 11.889886,
+  "n": 1,
+  "name": "Bad Doberan",
+  "state_code": "MV"
+ },
+ "bad driburg": {
+  "lat": 51.735161,
+  "lon": 9.021521,
+  "n": 1,
+  "name": "Bad Driburg",
+  "state_code": "NW"
+ },
+ "bad dürkheim": {
+  "lat": 49.459484,
+  "lon": 8.170345,
+  "n": 1,
+  "name": "Bad Dürkheim",
+  "state_code": "RP"
+ },
+ "bad ems": {
+  "lat": 50.333033,
+  "lon": 7.706742,
+  "n": 1,
+  "name": "Bad Ems",
+  "state_code": "RP"
+ },
+ "bad hersfeld": {
+  "lat": 50.871788,
+  "lon": 9.716041,
+  "n": 1,
+  "name": "Bad Hersfeld",
+  "state_code": "HE"
+ },
+ "bad homburg": {
+  "lat": 50.230735,
+  "lon": 8.612713,
+  "n": 1,
+  "name": "Bad Homburg",
+  "state_code": "HE"
+ },
+ "bad kissingen": {
+  "lat": 50.201018,
+  "lon": 10.075862,
+  "n": 1,
+  "name": "Bad Kissingen",
+  "state_code": "BY"
+ },
+ "bad kreuznach": {
+  "lat": 49.844994,
+  "lon": 7.859841,
+  "n": 3,
+  "name": "Bad Kreuznach",
+  "state_code": "RP"
+ },
+ "bad krozingen": {
+  "lat": 47.91486,
+  "lon": 7.698107,
+  "n": 1,
+  "name": "Bad Krozingen",
+  "state_code": "BW"
+ },
+ "bad neuenahr-ahrweiler": {
+  "lat": 50.545848,
+  "lon": 7.102589,
+  "n": 1,
+  "name": "Bad Neuenahr-Ahrweiler",
+  "state_code": "RP"
+ },
+ "bad oeynhausen": {
+  "lat": 52.20365,
+  "lon": 8.80187,
+  "n": 1,
+  "name": "Bad Oeynhausen",
+  "state_code": "NW"
+ },
+ "bad rappenau": {
+  "lat": 49.238904,
+  "lon": 9.095488,
+  "n": 1,
+  "name": "Bad Rappenau",
+  "state_code": "BW"
+ },
+ "bad reichenhall": {
+  "lat": 47.723383,
+  "lon": 12.87707,
+  "n": 1,
+  "name": "Bad Reichenhall",
+  "state_code": "BY"
+ },
+ "bad säckingen": {
+  "lat": 47.556999,
+  "lon": 7.944133,
+  "n": 1,
+  "name": "Bad Säckingen",
+  "state_code": "BW"
+ },
+ "bad-belzig": {
+  "lat": 52.144728,
+  "lon": 12.583549,
+  "n": 1,
+  "name": "Bad Belzig",
+  "state_code": "BB"
+ },
+ "bad-doberan": {
+  "lat": 54.109324,
+  "lon": 11.889886,
+  "n": 1,
+  "name": "Bad Doberan",
+  "state_code": "MV"
+ },
+ "bad-driburg": {
+  "lat": 51.735161,
+  "lon": 9.021521,
+  "n": 1,
+  "name": "Bad Driburg",
+  "state_code": "NW"
+ },
+ "bad-duerkheim": {
+  "lat": 49.459484,
+  "lon": 8.170345,
+  "n": 1,
+  "name": "Bad Dürkheim",
+  "state_code": "RP"
+ },
+ "bad-ems": {
+  "lat": 50.333033,
+  "lon": 7.706742,
+  "n": 1,
+  "name": "Bad Ems",
+  "state_code": "RP"
+ },
+ "bad-hersfeld": {
+  "lat": 50.871788,
+  "lon": 9.716041,
+  "n": 1,
+  "name": "Bad Hersfeld",
+  "state_code": "HE"
+ },
+ "bad-homburg": {
+  "lat": 50.230735,
+  "lon": 8.612713,
+  "n": 1,
+  "name": "Bad Homburg",
+  "state_code": "HE"
+ },
+ "bad-kissingen": {
+  "lat": 50.201018,
+  "lon": 10.075862,
+  "n": 1,
+  "name": "Bad Kissingen",
+  "state_code": "BY"
+ },
+ "bad-kreuznach": {
+  "lat": 49.844994,
+  "lon": 7.859841,
+  "n": 3,
+  "name": "Bad Kreuznach",
+  "state_code": "RP"
+ },
+ "bad-krozingen": {
+  "lat": 47.91486,
+  "lon": 7.698107,
+  "n": 1,
+  "name": "Bad Krozingen",
+  "state_code": "BW"
+ },
+ "bad-neuenahr-ahrweiler": {
+  "lat": 50.545848,
+  "lon": 7.102589,
+  "n": 1,
+  "name": "Bad Neuenahr-Ahrweiler",
+  "state_code": "RP"
+ },
+ "bad-oeynhausen": {
+  "lat": 52.20365,
+  "lon": 8.80187,
+  "n": 1,
+  "name": "Bad Oeynhausen",
+  "state_code": "NW"
+ },
+ "bad-rappenau": {
+  "lat": 49.238904,
+  "lon": 9.095488,
+  "n": 1,
+  "name": "Bad Rappenau",
+  "state_code": "BW"
+ },
+ "bad-reichenhall": {
+  "lat": 47.723383,
+  "lon": 12.87707,
+  "n": 1,
+  "name": "Bad Reichenhall",
+  "state_code": "BY"
+ },
+ "bad-saeckingen": {
+  "lat": 47.556999,
+  "lon": 7.944133,
+  "n": 1,
+  "name": "Bad Säckingen",
+  "state_code": "BW"
+ },
+ "baden-baden": {
+  "lat": 48.779237,
+  "lon": 8.195887,
+  "n": 1,
+  "name": "Baden-Baden",
+  "state_code": "BW"
+ },
+ "balingen": {
+  "lat": 48.27203,
+  "lon": 8.848736,
+  "n": 1,
+  "name": "Balingen",
+  "state_code": "BW"
+ },
+ "bamberg": {
+  "lat": 49.897976,
+  "lon": 10.896058,
+  "n": 2,
+  "name": "Bamberg",
+  "state_code": "BY"
+ },
+ "barsinghausen": {
+  "lat": 52.306694,
+  "lon": 9.476913,
+  "n": 1,
+  "name": "Barsinghausen",
+  "state_code": "NI"
+ },
+ "bassum": {
+  "lat": 52.856231,
+  "lon": 8.737437,
+  "n": 1,
+  "name": "Bassum",
+  "state_code": "NI"
+ },
+ "bautzen": {
+  "lat": 51.17792,
+  "lon": 14.429571,
+  "n": 1,
+  "name": "Bautzen",
+  "state_code": "SN"
+ },
+ "bayreuth": {
+  "lat": 49.942887,
+  "lon": 11.580654,
+  "n": 1,
+  "name": "Bayreuth",
+  "state_code": "BY"
+ },
+ "beckum": {
+  "lat": 51.758665,
+  "lon": 8.043238,
+  "n": 1,
+  "name": "Beckum",
+  "state_code": "NW"
+ },
+ "beilngries": {
+  "lat": 49.034352,
+  "lon": 11.470594,
+  "n": 1,
+  "name": "Beilngries",
+  "state_code": "BY"
+ },
+ "bensheim": {
+  "lat": 49.681686,
+  "lon": 8.622631,
+  "n": 1,
+  "name": "Bensheim",
+  "state_code": "HE"
+ },
+ "bergen auf rügen": {
+  "lat": 54.412493,
+  "lon": 13.421171,
+  "n": 1,
+  "name": "Bergen auf Rügen",
+  "state_code": "MV"
+ },
+ "bergen-auf-ruegen": {
+  "lat": 54.412493,
+  "lon": 13.421171,
+  "n": 1,
+  "name": "Bergen auf Rügen",
+  "state_code": "MV"
+ },
+ "bergheim": {
+  "lat": 50.955473,
+  "lon": 6.645275,
+  "n": 1,
+  "name": "Bergheim",
+  "state_code": "NW"
+ },
+ "bergisch gladbach": {
+  "lat": 50.985012,
+  "lon": 7.127155,
+  "n": 2,
+  "name": "Bergisch Gladbach",
+  "state_code": "NW"
+ },
+ "bergisch-gladbach": {
+  "lat": 50.985012,
+  "lon": 7.127155,
+  "n": 2,
+  "name": "Bergisch Gladbach",
+  "state_code": "NW"
+ },
+ "bergkamen": {
+  "lat": 51.616304,
+  "lon": 7.644393,
+  "n": 1,
+  "name": "Bergkamen",
+  "state_code": "NW"
+ },
+ "berlin": {
+  "lat": 52.51144,
+  "lon": 13.387794,
+  "n": 12,
+  "name": "Berlin",
+  "state_code": "BE"
+ },
+ "bernburg (saale)": {
+  "lat": 51.799288,
+  "lon": 11.738181,
+  "n": 1,
+  "name": "Bernburg (Saale)",
+  "state_code": "ST"
+ },
+ "bernburg-saale": {
+  "lat": 51.799288,
+  "lon": 11.738181,
+  "n": 1,
+  "name": "Bernburg (Saale)",
+  "state_code": "ST"
+ },
+ "bernkastel-kues": {
+  "lat": 49.91619,
+  "lon": 7.074843,
+  "n": 2,
+  "name": "Bernkastel-Kues",
+  "state_code": "RP"
+ },
+ "biberach an der riß": {
+  "lat": 48.09661,
+  "lon": 9.788601,
+  "n": 1,
+  "name": "Biberach an der Riß",
+  "state_code": "BW"
+ },
+ "biberach-an-der-riss": {
+  "lat": 48.09661,
+  "lon": 9.788601,
+  "n": 1,
+  "name": "Biberach an der Riß",
+  "state_code": "BW"
+ },
+ "bielefeld": {
+  "lat": 52.023783,
+  "lon": 8.539206,
+  "n": 2,
+  "name": "Bielefeld",
+  "state_code": "NW"
+ },
+ "bingen am rhein": {
+  "lat": 49.967159,
+  "lon": 7.891819,
+  "n": 1,
+  "name": "Bingen am Rhein",
+  "state_code": "RP"
+ },
+ "bingen-am-rhein": {
+  "lat": 49.967159,
+  "lon": 7.891819,
+  "n": 1,
+  "name": "Bingen am Rhein",
+  "state_code": "RP"
+ },
+ "birkenfeld": {
+  "lat": 49.64823,
+  "lon": 7.164674,
+  "n": 1,
+  "name": "Birkenfeld",
+  "state_code": "RP"
+ },
+ "bitburg": {
+  "lat": 49.974548,
+  "lon": 6.523807,
+  "n": 1,
+  "name": "Bitburg",
+  "state_code": "RP"
+ },
+ "bitterfeld-wolfen": {
+  "lat": 51.654429,
+  "lon": 12.280569,
+  "n": 2,
+  "name": "Bitterfeld-Wolfen",
+  "state_code": "SN"
+ },
+ "bocholt": {
+  "lat": 51.835455,
+  "lon": 6.62205,
+  "n": 1,
+  "name": "Bocholt",
+  "state_code": "NW"
+ },
+ "bochum": {
+  "lat": 51.481569,
+  "lon": 7.213896,
+  "n": 2,
+  "name": "Bochum",
+  "state_code": "NW"
+ },
+ "boeblingen": {
+  "lat": 48.683305,
+  "lon": 9.01559,
+  "n": 1,
+  "name": "Böblingen",
+  "state_code": "BW"
+ },
+ "bogen": {
+  "lat": 48.917469,
+  "lon": 12.666994,
+  "n": 1,
+  "name": "Bogen",
+  "state_code": "BY"
+ },
+ "bonn": {
+  "lat": 50.725448,
+  "lon": 7.110857,
+  "n": 5,
+  "name": "Bonn",
+  "state_code": "NW"
+ },
+ "boppard": {
+  "lat": 50.23164,
+  "lon": 7.591529,
+  "n": 1,
+  "name": "Boppard",
+  "state_code": "RP"
+ },
+ "borken": {
+  "lat": 51.840487,
+  "lon": 6.868477,
+  "n": 1,
+  "name": "Borken",
+  "state_code": "NW"
+ },
+ "borna": {
+  "lat": 51.124459,
+  "lon": 12.487213,
+  "n": 1,
+  "name": "Borna",
+  "state_code": "SN"
+ },
+ "bornheim": {
+  "lat": 50.75692,
+  "lon": 7.00419,
+  "n": 1,
+  "name": "Bornheim",
+  "state_code": "NW"
+ },
+ "bottrop": {
+  "lat": 51.523547,
+  "lon": 6.922393,
+  "n": 1,
+  "name": "Bottrop",
+  "state_code": "NW"
+ },
+ "brake (unterweser)": {
+  "lat": 53.327565,
+  "lon": 8.47816,
+  "n": 1,
+  "name": "Brake (Unterweser)",
+  "state_code": "NI"
+ },
+ "brake-unterweser": {
+  "lat": 53.327565,
+  "lon": 8.47816,
+  "n": 1,
+  "name": "Brake (Unterweser)",
+  "state_code": "NI"
+ },
+ "brandenburg an der havel": {
+  "lat": 52.431597,
+  "lon": 12.533117,
+  "n": 1,
+  "name": "Brandenburg an der Havel",
+  "state_code": "BB"
+ },
+ "brandenburg-an-der-havel": {
+  "lat": 52.431597,
+  "lon": 12.533117,
+  "n": 1,
+  "name": "Brandenburg an der Havel",
+  "state_code": "BB"
+ },
+ "braunschweig": {
+  "lat": 52.264483,
+  "lon": 10.52252,
+  "n": 2,
+  "name": "Braunschweig",
+  "state_code": "NI"
+ },
+ "bremen": {
+  "lat": 53.081426,
+  "lon": 8.796782,
+  "n": 1,
+  "name": "Bremen",
+  "state_code": "HB"
+ },
+ "bremerhaven": {
+  "lat": 53.547684,
+  "lon": 8.576958,
+  "n": 1,
+  "name": "Bremerhaven",
+  "state_code": "HB"
+ },
+ "brilon": {
+  "lat": 51.396371,
+  "lon": 8.571846,
+  "n": 1,
+  "name": "Brilon",
+  "state_code": "NW"
+ },
+ "bruehl": {
+  "lat": 50.831306,
+  "lon": 6.903313,
+  "n": 1,
+  "name": "Brühl",
+  "state_code": "NW"
+ },
+ "brühl": {
+  "lat": 50.831306,
+  "lon": 6.903313,
+  "n": 1,
+  "name": "Brühl",
+  "state_code": "NW"
+ },
+ "buchen (odenwald)": {
+  "lat": 49.521231,
+  "lon": 9.327246,
+  "n": 1,
+  "name": "Buchen (Odenwald)",
+  "state_code": "BW"
+ },
+ "buchen-odenwald": {
+  "lat": 49.521231,
+  "lon": 9.327246,
+  "n": 1,
+  "name": "Buchen (Odenwald)",
+  "state_code": "BW"
+ },
+ "buchloe": {
+  "lat": 48.034082,
+  "lon": 10.717089,
+  "n": 1,
+  "name": "Buchloe",
+  "state_code": "BY"
+ },
+ "burg": {
+  "lat": 52.268853,
+  "lon": 11.849506,
+  "n": 1,
+  "name": "Burg",
+  "state_code": "ST"
+ },
+ "burghausen": {
+  "lat": 48.169295,
+  "lon": 12.831358,
+  "n": 1,
+  "name": "Burghausen",
+  "state_code": "BY"
+ },
+ "butzbach": {
+  "lat": 50.435149,
+  "lon": 8.675232,
+  "n": 1,
+  "name": "Butzbach",
+  "state_code": "HE"
+ },
+ "buxtehude": {
+  "lat": 53.465544,
+  "lon": 9.685961,
+  "n": 2,
+  "name": "Buxtehude",
+  "state_code": "NI"
+ },
+ "böblingen": {
+  "lat": 48.683305,
+  "lon": 9.01559,
+  "n": 1,
+  "name": "Böblingen",
+  "state_code": "BW"
+ },
+ "calw": {
+  "lat": 48.71405,
+  "lon": 8.737724,
+  "n": 1,
+  "name": "Calw",
+  "state_code": "BW"
+ },
+ "castrop-rauxel": {
+  "lat": 51.547242,
+  "lon": 7.308085,
+  "n": 1,
+  "name": "Castrop-Rauxel",
+  "state_code": "NW"
+ },
+ "celle": {
+  "lat": 52.622671,
+  "lon": 10.069929,
+  "n": 1,
+  "name": "Celle",
+  "state_code": "NI"
+ },
+ "cham": {
+  "lat": 49.226341,
+  "lon": 12.657157,
+  "n": 1,
+  "name": "Cham",
+  "state_code": "BY"
+ },
+ "chemnitz": {
+  "lat": 50.831971,
+  "lon": 12.913692,
+  "n": 6,
+  "name": "Chemnitz",
+  "state_code": "SN"
+ },
+ "cloppenburg": {
+  "lat": 52.846229,
+  "lon": 8.041621,
+  "n": 1,
+  "name": "Cloppenburg",
+  "state_code": "NI"
+ },
+ "coburg": {
+  "lat": 50.260737,
+  "lon": 10.962208,
+  "n": 1,
+  "name": "Coburg",
+  "state_code": "BY"
+ },
+ "cochem": {
+  "lat": 50.148599,
+  "lon": 7.165309,
+  "n": 1,
+  "name": "Cochem",
+  "state_code": "RP"
+ },
+ "coesfeld": {
+  "lat": 51.951574,
+  "lon": 7.17264,
+  "n": 1,
+  "name": "Coesfeld",
+  "state_code": "NW"
+ },
+ "cottbus": {
+  "lat": 51.760922,
+  "lon": 14.32702,
+  "n": 1,
+  "name": "Cottbus",
+  "state_code": "BB"
+ },
+ "crailsheim": {
+  "lat": 49.134255,
+  "lon": 10.072993,
+  "n": 1,
+  "name": "Crailsheim",
+  "state_code": "BW"
+ },
+ "cuxhaven": {
+  "lat": 53.861737,
+  "lon": 8.695006,
+  "n": 1,
+  "name": "Cuxhaven",
+  "state_code": "NI"
+ },
+ "dachau": {
+  "lat": 48.259267,
+  "lon": 11.437988,
+  "n": 1,
+  "name": "Dachau",
+  "state_code": "BY"
+ },
+ "darmstadt": {
+  "lat": 49.885175,
+  "lon": 8.667075,
+  "n": 2,
+  "name": "Darmstadt",
+  "state_code": "HE"
+ },
+ "datteln": {
+  "lat": 51.656164,
+  "lon": 7.346391,
+  "n": 1,
+  "name": "Datteln",
+  "state_code": "NW"
+ },
+ "daun": {
+  "lat": 50.200094,
+  "lon": 6.827458,
+  "n": 1,
+  "name": "Daun",
+  "state_code": "RP"
+ },
+ "deggendorf": {
+  "lat": 48.83711,
+  "lon": 12.962494,
+  "n": 1,
+  "name": "Deggendorf",
+  "state_code": "BY"
+ },
+ "delmenhorst": {
+  "lat": 53.054112,
+  "lon": 8.638709,
+  "n": 1,
+  "name": "Delmenhorst",
+  "state_code": "NI"
+ },
+ "detmold": {
+  "lat": 51.93418,
+  "lon": 8.877075,
+  "n": 1,
+  "name": "Detmold",
+  "state_code": "NW"
+ },
+ "dillenburg": {
+  "lat": 50.736774,
+  "lon": 8.292633,
+  "n": 1,
+  "name": "Dillenburg",
+  "state_code": "HE"
+ },
+ "dillingen": {
+  "lat": 49.352941,
+  "lon": 6.723937,
+  "n": 1,
+  "name": "Dillingen",
+  "state_code": "SL"
+ },
+ "dillingen an der donau": {
+  "lat": 48.577168,
+  "lon": 10.494148,
+  "n": 1,
+  "name": "Dillingen an der Donau",
+  "state_code": "BY"
+ },
+ "dillingen-an-der-donau": {
+  "lat": 48.577168,
+  "lon": 10.494148,
+  "n": 1,
+  "name": "Dillingen an der Donau",
+  "state_code": "BY"
+ },
+ "dingolfing": {
+  "lat": 48.631224,
+  "lon": 12.509335,
+  "n": 1,
+  "name": "Dingolfing",
+  "state_code": "BY"
+ },
+ "dinslaken": {
+  "lat": 51.56164,
+  "lon": 6.735075,
+  "n": 1,
+  "name": "Dinslaken",
+  "state_code": "NW"
+ },
+ "donauwoerth": {
+  "lat": 48.713602,
+  "lon": 10.771242,
+  "n": 2,
+  "name": "Donauwörth",
+  "state_code": "BY"
+ },
+ "donauwörth": {
+  "lat": 48.713602,
+  "lon": 10.771242,
+  "n": 2,
+  "name": "Donauwörth",
+  "state_code": "BY"
+ },
+ "dormagen": {
+  "lat": 51.09237,
+  "lon": 6.837098,
+  "n": 1,
+  "name": "Dormagen",
+  "state_code": "NW"
+ },
+ "dorsten": {
+  "lat": 51.665543,
+  "lon": 6.962811,
+  "n": 1,
+  "name": "Dorsten",
+  "state_code": "NW"
+ },
+ "dortmund": {
+  "lat": 51.517456,
+  "lon": 7.459683,
+  "n": 2,
+  "name": "Dortmund",
+  "state_code": "NW"
+ },
+ "dreieich": {
+  "lat": 50.032719,
+  "lon": 8.691724,
+  "n": 1,
+  "name": "Dreieich",
+  "state_code": "HE"
+ },
+ "dresden": {
+  "lat": 51.051147,
+  "lon": 13.741105,
+  "n": 4,
+  "name": "Dresden",
+  "state_code": "SN"
+ },
+ "duelmen": {
+  "lat": 51.830639,
+  "lon": 7.27978,
+  "n": 1,
+  "name": "Dülmen",
+  "state_code": "NW"
+ },
+ "dueren": {
+  "lat": 50.803222,
+  "lon": 6.478926,
+  "n": 2,
+  "name": "Düren",
+  "state_code": "NW"
+ },
+ "duesseldorf": {
+  "lat": 51.211525,
+  "lon": 6.805963,
+  "n": 8,
+  "name": "Düsseldorf",
+  "state_code": "NW"
+ },
+ "duisburg": {
+  "lat": 51.458207,
+  "lon": 6.77999,
+  "n": 5,
+  "name": "Duisburg",
+  "state_code": "NW"
+ },
+ "dülmen": {
+  "lat": 51.830639,
+  "lon": 7.27978,
+  "n": 1,
+  "name": "Dülmen",
+  "state_code": "NW"
+ },
+ "düren": {
+  "lat": 50.803222,
+  "lon": 6.478926,
+  "n": 2,
+  "name": "Düren",
+  "state_code": "NW"
+ },
+ "düsseldorf": {
+  "lat": 51.211525,
+  "lon": 6.805963,
+  "n": 8,
+  "name": "Düsseldorf",
+  "state_code": "NW"
+ },
+ "eberswalde": {
+  "lat": 52.837645,
+  "lon": 13.740681,
+  "n": 1,
+  "name": "Eberswalde",
+  "state_code": "BB"
+ },
+ "eching": {
+  "lat": 48.298116,
+  "lon": 11.621663,
+  "n": 1,
+  "name": "Eching",
+  "state_code": "BY"
+ },
+ "eggenfelden": {
+  "lat": 48.401511,
+  "lon": 12.761369,
+  "n": 1,
+  "name": "Eggenfelden",
+  "state_code": "BY"
+ },
+ "einbeck": {
+  "lat": 51.763062,
+  "lon": 9.928931,
+  "n": 1,
+  "name": "Einbeck",
+  "state_code": "NI"
+ },
+ "eisenach": {
+  "lat": 50.976382,
+  "lon": 10.329681,
+  "n": 1,
+  "name": "Eisenach",
+  "state_code": "TH"
+ },
+ "elsterwerda": {
+  "lat": 51.454203,
+  "lon": 13.5247,
+  "n": 1,
+  "name": "Elsterwerda",
+  "state_code": "BB"
+ },
+ "emden": {
+  "lat": 53.369184,
+  "lon": 7.20502,
+  "n": 1,
+  "name": "Emden",
+  "state_code": "NI"
+ },
+ "emmendingen": {
+  "lat": 48.119432,
+  "lon": 7.846984,
+  "n": 1,
+  "name": "Emmendingen",
+  "state_code": "BW"
+ },
+ "emsdetten": {
+  "lat": 52.173932,
+  "lon": 7.530064,
+  "n": 1,
+  "name": "Emsdetten",
+  "state_code": "NW"
+ },
+ "erbach": {
+  "lat": 49.663199,
+  "lon": 8.993768,
+  "n": 1,
+  "name": "Erbach",
+  "state_code": "HE"
+ },
+ "erding": {
+  "lat": 48.302145,
+  "lon": 11.911826,
+  "n": 1,
+  "name": "Erding",
+  "state_code": "BY"
+ },
+ "erftstadt": {
+  "lat": 50.815421,
+  "lon": 6.816836,
+  "n": 1,
+  "name": "Erftstadt",
+  "state_code": "NW"
+ },
+ "erfurt": {
+  "lat": 50.97778,
+  "lon": 11.029078,
+  "n": 2,
+  "name": "Erfurt",
+  "state_code": "TH"
+ },
+ "erkrath": {
+  "lat": 51.20693,
+  "lon": 6.962163,
+  "n": 1,
+  "name": "Erkrath",
+  "state_code": "NW"
+ },
+ "erlangen": {
+  "lat": 49.59584,
+  "lon": 11.008197,
+  "n": 1,
+  "name": "Erlangen",
+  "state_code": "BY"
+ },
+ "eschenbach i.d.opf.": {
+  "lat": 49.752563,
+  "lon": 11.826826,
+  "n": 1,
+  "name": "Eschenbach i.d.OPf.",
+  "state_code": "BY"
+ },
+ "eschenbach-i-d-opf": {
+  "lat": 49.752563,
+  "lon": 11.826826,
+  "n": 1,
+  "name": "Eschenbach i.d.OPf.",
+  "state_code": "BY"
+ },
+ "eschwege": {
+  "lat": 51.18843,
+  "lon": 10.05713,
+  "n": 1,
+  "name": "Eschwege",
+  "state_code": "HE"
+ },
+ "eschweiler": {
+  "lat": 50.815683,
+  "lon": 6.26486,
+  "n": 1,
+  "name": "Eschweiler",
+  "state_code": "NW"
+ },
+ "espelkamp": {
+  "lat": 52.376329,
+  "lon": 8.629024,
+  "n": 1,
+  "name": "Espelkamp",
+  "state_code": "NW"
+ },
+ "essen": {
+  "lat": 51.456432,
+  "lon": 7.01311,
+  "n": 2,
+  "name": "Essen",
+  "state_code": "NW"
+ },
+ "esslingen am neckar": {
+  "lat": 48.742006,
+  "lon": 9.290124,
+  "n": 1,
+  "name": "Esslingen am Neckar",
+  "state_code": "BW"
+ },
+ "esslingen-am-neckar": {
+  "lat": 48.742006,
+  "lon": 9.290124,
+  "n": 1,
+  "name": "Esslingen am Neckar",
+  "state_code": "BW"
+ },
+ "euskirchen": {
+  "lat": 50.661282,
+  "lon": 6.786289,
+  "n": 1,
+  "name": "Euskirchen",
+  "state_code": "NW"
+ },
+ "falkensee": {
+  "lat": 52.559448,
+  "lon": 13.093146,
+  "n": 1,
+  "name": "Falkensee",
+  "state_code": "BB"
+ },
+ "forchheim": {
+  "lat": 49.720003,
+  "lon": 11.059937,
+  "n": 1,
+  "name": "Forchheim",
+  "state_code": "BY"
+ },
+ "frankenthal (pfalz)": {
+  "lat": 49.530054,
+  "lon": 8.354032,
+  "n": 1,
+  "name": "Frankenthal (Pfalz)",
+  "state_code": "RP"
+ },
+ "frankenthal-pfalz": {
+  "lat": 49.530054,
+  "lon": 8.354032,
+  "n": 1,
+  "name": "Frankenthal (Pfalz)",
+  "state_code": "RP"
+ },
+ "frankfurt (oder)": {
+  "lat": 52.340154,
+  "lon": 14.554172,
+  "n": 1,
+  "name": "Frankfurt (Oder)",
+  "state_code": "BB"
+ },
+ "frankfurt am main": {
+  "lat": 50.109249,
+  "lon": 8.679157,
+  "n": 6,
+  "name": "Frankfurt am Main",
+  "state_code": "HE"
+ },
+ "frankfurt-am-main": {
+  "lat": 50.109249,
+  "lon": 8.679157,
+  "n": 6,
+  "name": "Frankfurt am Main",
+  "state_code": "HE"
+ },
+ "frankfurt-oder": {
+  "lat": 52.340154,
+  "lon": 14.554172,
+  "n": 1,
+  "name": "Frankfurt (Oder)",
+  "state_code": "BB"
+ },
+ "frechen": {
+  "lat": 50.909331,
+  "lon": 6.805187,
+  "n": 1,
+  "name": "Frechen",
+  "state_code": "NW"
+ },
+ "freiburg im breisgau": {
+  "lat": 47.997634,
+  "lon": 7.847037,
+  "n": 2,
+  "name": "Freiburg im Breisgau",
+  "state_code": "BW"
+ },
+ "freiburg-im-breisgau": {
+  "lat": 47.997634,
+  "lon": 7.847037,
+  "n": 2,
+  "name": "Freiburg im Breisgau",
+  "state_code": "BW"
+ },
+ "freising": {
+  "lat": 48.403014,
+  "lon": 11.744462,
+  "n": 1,
+  "name": "Freising",
+  "state_code": "BY"
+ },
+ "freudenstadt": {
+  "lat": 48.461662,
+  "lon": 8.415332,
+  "n": 1,
+  "name": "Freudenstadt",
+  "state_code": "BW"
+ },
+ "friedberg (hessen)": {
+  "lat": 50.326793,
+  "lon": 8.753157,
+  "n": 1,
+  "name": "Friedberg (Hessen)",
+  "state_code": "HE"
+ },
+ "friedberg-hessen": {
+  "lat": 50.326793,
+  "lon": 8.753157,
+  "n": 1,
+  "name": "Friedberg (Hessen)",
+  "state_code": "HE"
+ },
+ "friedrichshafen": {
+  "lat": 47.656416,
+  "lon": 9.465588,
+  "n": 3,
+  "name": "Friedrichshafen",
+  "state_code": "BW"
+ },
+ "fuerstenfeldbruck": {
+  "lat": 48.178804,
+  "lon": 11.257754,
+  "n": 1,
+  "name": "Fürstenfeldbruck",
+  "state_code": "BY"
+ },
+ "fuerstenwalde-spree": {
+  "lat": 52.360295,
+  "lon": 14.069728,
+  "n": 1,
+  "name": "Fürstenwalde /Spree",
+  "state_code": "BB"
+ },
+ "fuerth": {
+  "lat": 49.476594,
+  "lon": 10.988654,
+  "n": 1,
+  "name": "Fürth",
+  "state_code": "BY"
+ },
+ "fulda": {
+  "lat": 50.551312,
+  "lon": 9.669208,
+  "n": 3,
+  "name": "Fulda",
+  "state_code": "HE"
+ },
+ "fürstenfeldbruck": {
+  "lat": 48.178804,
+  "lon": 11.257754,
+  "n": 1,
+  "name": "Fürstenfeldbruck",
+  "state_code": "BY"
+ },
+ "fürstenwalde /spree": {
+  "lat": 52.360295,
+  "lon": 14.069728,
+  "n": 1,
+  "name": "Fürstenwalde /Spree",
+  "state_code": "BB"
+ },
+ "fürth": {
+  "lat": 49.476594,
+  "lon": 10.988654,
+  "n": 1,
+  "name": "Fürth",
+  "state_code": "BY"
+ },
+ "ganderkesee": {
+  "lat": 53.032888,
+  "lon": 8.544328,
+  "n": 1,
+  "name": "Ganderkesee",
+  "state_code": "NI"
+ },
+ "garching b. münchen": {
+  "lat": 48.250783,
+  "lon": 11.649372,
+  "n": 1,
+  "name": "Garching b. München",
+  "state_code": "BY"
+ },
+ "garching-b-muenchen": {
+  "lat": 48.250783,
+  "lon": 11.649372,
+  "n": 1,
+  "name": "Garching b. München",
+  "state_code": "BY"
+ },
+ "garmisch-partenkirchen": {
+  "lat": 47.498958,
+  "lon": 11.087088,
+  "n": 1,
+  "name": "Garmisch-Partenkirchen",
+  "state_code": "BY"
+ },
+ "geislingen an der steige": {
+  "lat": 48.612444,
+  "lon": 9.842959,
+  "n": 1,
+  "name": "Geislingen an der Steige",
+  "state_code": "BW"
+ },
+ "geislingen-an-der-steige": {
+  "lat": 48.612444,
+  "lon": 9.842959,
+  "n": 1,
+  "name": "Geislingen an der Steige",
+  "state_code": "BW"
+ },
+ "geldern": {
+  "lat": 51.517236,
+  "lon": 6.324955,
+  "n": 1,
+  "name": "Geldern",
+  "state_code": "NW"
+ },
+ "gelnhausen": {
+  "lat": 50.205382,
+  "lon": 9.177625,
+  "n": 1,
+  "name": "Gelnhausen",
+  "state_code": "HE"
+ },
+ "gelsenkirchen": {
+  "lat": 51.512662,
+  "lon": 7.091763,
+  "n": 1,
+  "name": "Gelsenkirchen",
+  "state_code": "NW"
+ },
+ "germering": {
+  "lat": 48.130885,
+  "lon": 11.372933,
+  "n": 1,
+  "name": "Germering",
+  "state_code": "BY"
+ },
+ "germersheim": {
+  "lat": 49.217969,
+  "lon": 8.37362,
+  "n": 1,
+  "name": "Germersheim",
+  "state_code": "RP"
+ },
+ "gerolstein": {
+  "lat": 50.222289,
+  "lon": 6.657408,
+  "n": 1,
+  "name": "Gerolstein",
+  "state_code": "RP"
+ },
+ "gevelsberg": {
+  "lat": 51.319636,
+  "lon": 7.338928,
+  "n": 1,
+  "name": "Gevelsberg",
+  "state_code": "NW"
+ },
+ "giessen": {
+  "lat": 50.585964,
+  "lon": 8.67232,
+  "n": 3,
+  "name": "Gießen",
+  "state_code": "HE"
+ },
+ "gießen": {
+  "lat": 50.585964,
+  "lon": 8.67232,
+  "n": 3,
+  "name": "Gießen",
+  "state_code": "HE"
+ },
+ "gifhorn": {
+  "lat": 52.472695,
+  "lon": 10.549421,
+  "n": 1,
+  "name": "Gifhorn",
+  "state_code": "NI"
+ },
+ "gladbeck": {
+  "lat": 51.57116,
+  "lon": 6.987655,
+  "n": 1,
+  "name": "Gladbeck",
+  "state_code": "NW"
+ },
+ "goeppingen": {
+  "lat": 48.703923,
+  "lon": 9.658863,
+  "n": 2,
+  "name": "Göppingen",
+  "state_code": "BW"
+ },
+ "goerlitz": {
+  "lat": 51.153411,
+  "lon": 14.984804,
+  "n": 2,
+  "name": "Görlitz",
+  "state_code": "SN"
+ },
+ "goettingen": {
+  "lat": 51.532688,
+  "lon": 9.911432,
+  "n": 2,
+  "name": "Göttingen",
+  "state_code": "NI"
+ },
+ "goslar": {
+  "lat": 51.909565,
+  "lon": 10.421808,
+  "n": 1,
+  "name": "Goslar",
+  "state_code": "NI"
+ },
+ "grafenau": {
+  "lat": 48.856079,
+  "lon": 13.384588,
+  "n": 1,
+  "name": "Grafenau",
+  "state_code": "BY"
+ },
+ "grafing b. münchen": {
+  "lat": 48.044506,
+  "lon": 11.966448,
+  "n": 1,
+  "name": "Grafing b. München",
+  "state_code": "BY"
+ },
+ "grafing-b-muenchen": {
+  "lat": 48.044506,
+  "lon": 11.966448,
+  "n": 1,
+  "name": "Grafing b. München",
+  "state_code": "BY"
+ },
+ "greifswald , hansestadt": {
+  "lat": 54.093205,
+  "lon": 13.3778,
+  "n": 1,
+  "name": "Greifswald , Hansestadt",
+  "state_code": "MV"
+ },
+ "greifswald-hansestadt": {
+  "lat": 54.093205,
+  "lon": 13.3778,
+  "n": 1,
+  "name": "Greifswald , Hansestadt",
+  "state_code": "MV"
+ },
+ "grevenbroich": {
+  "lat": 51.088952,
+  "lon": 6.580108,
+  "n": 1,
+  "name": "Grevenbroich",
+  "state_code": "NW"
+ },
+ "groebenzell": {
+  "lat": 48.193792,
+  "lon": 11.371007,
+  "n": 1,
+  "name": "Gröbenzell",
+  "state_code": "BY"
+ },
+ "gronau (westf.)": {
+  "lat": 52.181286,
+  "lon": 7.040263,
+  "n": 1,
+  "name": "Gronau (Westf.)",
+  "state_code": "NW"
+ },
+ "gronau-westf": {
+  "lat": 52.181286,
+  "lon": 7.040263,
+  "n": 1,
+  "name": "Gronau (Westf.)",
+  "state_code": "NW"
+ },
+ "gross-gerau": {
+  "lat": 49.92668,
+  "lon": 8.487617,
+  "n": 1,
+  "name": "Groß-Gerau",
+  "state_code": "HE"
+ },
+ "groß-gerau": {
+  "lat": 49.92668,
+  "lon": 8.487617,
+  "n": 1,
+  "name": "Groß-Gerau",
+  "state_code": "HE"
+ },
+ "gröbenzell": {
+  "lat": 48.193792,
+  "lon": 11.371007,
+  "n": 1,
+  "name": "Gröbenzell",
+  "state_code": "BY"
+ },
+ "guenzburg": {
+  "lat": 48.45406,
+  "lon": 10.277895,
+  "n": 1,
+  "name": "Günzburg",
+  "state_code": "BY"
+ },
+ "guetersloh": {
+  "lat": 51.911763,
+  "lon": 8.372128,
+  "n": 1,
+  "name": "Gütersloh",
+  "state_code": "NW"
+ },
+ "gummersbach": {
+  "lat": 51.016552,
+  "lon": 7.571937,
+  "n": 2,
+  "name": "Gummersbach",
+  "state_code": "NW"
+ },
+ "gunzenhausen": {
+  "lat": 49.115851,
+  "lon": 10.755354,
+  "n": 1,
+  "name": "Gunzenhausen",
+  "state_code": "BY"
+ },
+ "göppingen": {
+  "lat": 48.703923,
+  "lon": 9.658863,
+  "n": 2,
+  "name": "Göppingen",
+  "state_code": "BW"
+ },
+ "görlitz": {
+  "lat": 51.153411,
+  "lon": 14.984804,
+  "n": 2,
+  "name": "Görlitz",
+  "state_code": "SN"
+ },
+ "göttingen": {
+  "lat": 51.532688,
+  "lon": 9.911432,
+  "n": 2,
+  "name": "Göttingen",
+  "state_code": "NI"
+ },
+ "günzburg": {
+  "lat": 48.45406,
+  "lon": 10.277895,
+  "n": 1,
+  "name": "Günzburg",
+  "state_code": "BY"
+ },
+ "gütersloh": {
+  "lat": 51.911763,
+  "lon": 8.372128,
+  "n": 1,
+  "name": "Gütersloh",
+  "state_code": "NW"
+ },
+ "hagen": {
+  "lat": 51.35888,
+  "lon": 7.464262,
+  "n": 2,
+  "name": "Hagen",
+  "state_code": "NW"
+ },
+ "halberstadt": {
+  "lat": 51.881627,
+  "lon": 11.058405,
+  "n": 1,
+  "name": "Halberstadt",
+  "state_code": "ST"
+ },
+ "haldensleben": {
+  "lat": 52.286293,
+  "lon": 11.395538,
+  "n": 1,
+  "name": "Haldensleben",
+  "state_code": "ST"
+ },
+ "halle (saale)": {
+  "lat": 51.48132,
+  "lon": 11.983177,
+  "n": 3,
+  "name": "Halle (Saale)",
+  "state_code": "ST"
+ },
+ "halle (westf.)": {
+  "lat": 52.060847,
+  "lon": 8.363499,
+  "n": 1,
+  "name": "Halle (Westf.)",
+  "state_code": "NW"
+ },
+ "halle-saale": {
+  "lat": 51.48132,
+  "lon": 11.983177,
+  "n": 3,
+  "name": "Halle (Saale)",
+  "state_code": "ST"
+ },
+ "halle-westf": {
+  "lat": 52.060847,
+  "lon": 8.363499,
+  "n": 1,
+  "name": "Halle (Westf.)",
+  "state_code": "NW"
+ },
+ "hamburg": {
+  "lat": 53.556958,
+  "lon": 9.995703,
+  "n": 8,
+  "name": "Hamburg",
+  "state_code": "HH"
+ },
+ "hameln": {
+  "lat": 52.107567,
+  "lon": 9.360773,
+  "n": 1,
+  "name": "Hameln",
+  "state_code": "NI"
+ },
+ "hamm": {
+  "lat": 51.678729,
+  "lon": 7.811235,
+  "n": 1,
+  "name": "Hamm",
+  "state_code": "NW"
+ },
+ "hamminkeln": {
+  "lat": 51.773015,
+  "lon": 6.63359,
+  "n": 1,
+  "name": "Hamminkeln",
+  "state_code": "NW"
+ },
+ "hanau": {
+  "lat": 50.13785,
+  "lon": 8.926292,
+  "n": 2,
+  "name": "Hanau",
+  "state_code": "HE"
+ },
+ "hannover": {
+  "lat": 52.375509,
+  "lon": 9.738074,
+  "n": 7,
+  "name": "Hannover",
+  "state_code": "NI"
+ },
+ "hattingen": {
+  "lat": 51.406766,
+  "lon": 7.227775,
+  "n": 1,
+  "name": "Hattingen",
+  "state_code": "NW"
+ },
+ "hechingen": {
+  "lat": 48.352788,
+  "lon": 8.962323,
+  "n": 1,
+  "name": "Hechingen",
+  "state_code": "BW"
+ },
+ "heidelberg": {
+  "lat": 49.408108,
+  "lon": 8.680626,
+  "n": 1,
+  "name": "Heidelberg",
+  "state_code": "BW"
+ },
+ "heidenheim an der brenz": {
+  "lat": 48.674998,
+  "lon": 10.153502,
+  "n": 1,
+  "name": "Heidenheim an der Brenz",
+  "state_code": "BW"
+ },
+ "heidenheim-an-der-brenz": {
+  "lat": 48.674998,
+  "lon": 10.153502,
+  "n": 1,
+  "name": "Heidenheim an der Brenz",
+  "state_code": "BW"
+ },
+ "heilbronn": {
+  "lat": 49.141123,
+  "lon": 9.218109,
+  "n": 1,
+  "name": "Heilbronn",
+  "state_code": "BW"
+ },
+ "heinsberg": {
+  "lat": 51.060104,
+  "lon": 6.09034,
+  "n": 1,
+  "name": "Heinsberg",
+  "state_code": "NW"
+ },
+ "helmstedt": {
+  "lat": 52.228851,
+  "lon": 11.008273,
+  "n": 1,
+  "name": "Helmstedt",
+  "state_code": "NI"
+ },
+ "herford": {
+  "lat": 52.115127,
+  "lon": 8.671592,
+  "n": 1,
+  "name": "Herford",
+  "state_code": "NW"
+ },
+ "herne": {
+  "lat": 51.535625,
+  "lon": 7.223246,
+  "n": 1,
+  "name": "Herne",
+  "state_code": "NW"
+ },
+ "herten": {
+  "lat": 51.594308,
+  "lon": 7.134736,
+  "n": 1,
+  "name": "Herten",
+  "state_code": "NW"
+ },
+ "herzberg am harz": {
+  "lat": 51.657112,
+  "lon": 10.333346,
+  "n": 1,
+  "name": "Herzberg am Harz",
+  "state_code": "NI"
+ },
+ "herzberg-am-harz": {
+  "lat": 51.657112,
+  "lon": 10.333346,
+  "n": 1,
+  "name": "Herzberg am Harz",
+  "state_code": "NI"
+ },
+ "herzogenaurach": {
+  "lat": 49.56811,
+  "lon": 10.881388,
+  "n": 1,
+  "name": "Herzogenaurach",
+  "state_code": "BY"
+ },
+ "hilden": {
+  "lat": 51.171062,
+  "lon": 6.930318,
+  "n": 1,
+  "name": "Hilden",
+  "state_code": "NW"
+ },
+ "hildesheim": {
+  "lat": 52.150283,
+  "lon": 9.945596,
+  "n": 1,
+  "name": "Hildesheim",
+  "state_code": "NI"
+ },
+ "hilpoltstein": {
+  "lat": 49.189219,
+  "lon": 11.194282,
+  "n": 1,
+  "name": "Hilpoltstein",
+  "state_code": "BY"
+ },
+ "hoexter": {
+  "lat": 51.775552,
+  "lon": 9.380287,
+  "n": 1,
+  "name": "Höxter",
+  "state_code": "NW"
+ },
+ "hof": {
+  "lat": 50.32401,
+  "lon": 11.917214,
+  "n": 2,
+  "name": "Hof",
+  "state_code": "BY"
+ },
+ "hofheim am taunus": {
+  "lat": 50.08562,
+  "lon": 8.444711,
+  "n": 1,
+  "name": "Hofheim am Taunus",
+  "state_code": "HE"
+ },
+ "hofheim-am-taunus": {
+  "lat": 50.08562,
+  "lon": 8.444711,
+  "n": 1,
+  "name": "Hofheim am Taunus",
+  "state_code": "HE"
+ },
+ "holzkirchen": {
+  "lat": 47.884218,
+  "lon": 11.694749,
+  "n": 1,
+  "name": "Holzkirchen",
+  "state_code": "BY"
+ },
+ "holzminden": {
+  "lat": 51.83715,
+  "lon": 9.46575,
+  "n": 1,
+  "name": "Holzminden",
+  "state_code": "NI"
+ },
+ "homberg": {
+  "lat": 51.035208,
+  "lon": 9.40148,
+  "n": 1,
+  "name": "Homberg",
+  "state_code": "HE"
+ },
+ "homburg": {
+  "lat": 49.318665,
+  "lon": 7.333623,
+  "n": 1,
+  "name": "Homburg",
+  "state_code": "SL"
+ },
+ "hoyerswerda": {
+  "lat": 51.437429,
+  "lon": 14.262275,
+  "n": 1,
+  "name": "Hoyerswerda",
+  "state_code": "SN"
+ },
+ "höxter": {
+  "lat": 51.775552,
+  "lon": 9.380287,
+  "n": 1,
+  "name": "Höxter",
+  "state_code": "NW"
+ },
+ "ibbenbueren": {
+  "lat": 52.27143,
+  "lon": 7.718441,
+  "n": 2,
+  "name": "Ibbenbüren",
+  "state_code": "NW"
+ },
+ "ibbenbüren": {
+  "lat": 52.27143,
+  "lon": 7.718441,
+  "n": 2,
+  "name": "Ibbenbüren",
+  "state_code": "NW"
+ },
+ "idar-oberstein": {
+  "lat": 49.699298,
+  "lon": 7.318233,
+  "n": 1,
+  "name": "Idar-Oberstein",
+  "state_code": "RP"
+ },
+ "ingelheim am rhein": {
+  "lat": 49.976005,
+  "lon": 8.057225,
+  "n": 1,
+  "name": "Ingelheim am Rhein",
+  "state_code": "RP"
+ },
+ "ingelheim-am-rhein": {
+  "lat": 49.976005,
+  "lon": 8.057225,
+  "n": 1,
+  "name": "Ingelheim am Rhein",
+  "state_code": "RP"
+ },
+ "ingolstadt": {
+  "lat": 48.764688,
+  "lon": 11.425372,
+  "n": 3,
+  "name": "Ingolstadt",
+  "state_code": "BY"
+ },
+ "iserlohn": {
+  "lat": 51.378944,
+  "lon": 7.704941,
+  "n": 3,
+  "name": "Iserlohn",
+  "state_code": "NW"
+ },
+ "jena": {
+  "lat": 50.934335,
+  "lon": 11.591672,
+  "n": 1,
+  "name": "Jena",
+  "state_code": "TH"
+ },
+ "juelich": {
+  "lat": 50.919282,
+  "lon": 6.356413,
+  "n": 1,
+  "name": "Jülich",
+  "state_code": "NW"
+ },
+ "jülich": {
+  "lat": 50.919282,
+  "lon": 6.356413,
+  "n": 1,
+  "name": "Jülich",
+  "state_code": "NW"
+ },
+ "kaarst": {
+  "lat": 51.225115,
+  "lon": 6.615711,
+  "n": 1,
+  "name": "Kaarst",
+  "state_code": "NW"
+ },
+ "kaiserslautern": {
+  "lat": 49.446674,
+  "lon": 7.770385,
+  "n": 2,
+  "name": "Kaiserslautern",
+  "state_code": "RP"
+ },
+ "kamen": {
+  "lat": 51.582128,
+  "lon": 7.716112,
+  "n": 1,
+  "name": "Kamen",
+  "state_code": "NW"
+ },
+ "kandel": {
+  "lat": 49.081853,
+  "lon": 8.194106,
+  "n": 1,
+  "name": "Kandel",
+  "state_code": "RP"
+ },
+ "karlsruhe": {
+  "lat": 49.011287,
+  "lon": 8.37594,
+  "n": 1,
+  "name": "Karlsruhe",
+  "state_code": "BW"
+ },
+ "karlstadt": {
+  "lat": 49.962251,
+  "lon": 9.766674,
+  "n": 1,
+  "name": "Karlstadt",
+  "state_code": "BY"
+ },
+ "kassel": {
+  "lat": 51.317108,
+  "lon": 9.494809,
+  "n": 8,
+  "name": "Kassel",
+  "state_code": "HE"
+ },
+ "kaufbeuren": {
+  "lat": 47.880883,
+  "lon": 10.623901,
+  "n": 1,
+  "name": "Kaufbeuren",
+  "state_code": "BY"
+ },
+ "kaufering": {
+  "lat": 48.089113,
+  "lon": 10.852478,
+  "n": 1,
+  "name": "Kaufering",
+  "state_code": "BY"
+ },
+ "kelheim": {
+  "lat": 48.9183,
+  "lon": 11.870051,
+  "n": 1,
+  "name": "Kelheim",
+  "state_code": "BY"
+ },
+ "kempten (allgäu)": {
+  "lat": 47.725671,
+  "lon": 10.311269,
+  "n": 1,
+  "name": "Kempten (Allgäu)",
+  "state_code": "BY"
+ },
+ "kempten-allgaeu": {
+  "lat": 47.725671,
+  "lon": 10.311269,
+  "n": 1,
+  "name": "Kempten (Allgäu)",
+  "state_code": "BY"
+ },
+ "kiel": {
+  "lat": 54.322192,
+  "lon": 10.137043,
+  "n": 1,
+  "name": "Kiel",
+  "state_code": "SH"
+ },
+ "kierspe": {
+  "lat": 51.138401,
+  "lon": 7.586469,
+  "n": 1,
+  "name": "Kierspe",
+  "state_code": "NW"
+ },
+ "kirchberg (hunsrück)": {
+  "lat": 49.941964,
+  "lon": 7.406666,
+  "n": 1,
+  "name": "Kirchberg (Hunsrück)",
+  "state_code": "RP"
+ },
+ "kirchberg-hunsrueck": {
+  "lat": 49.941964,
+  "lon": 7.406666,
+  "n": 1,
+  "name": "Kirchberg (Hunsrück)",
+  "state_code": "RP"
+ },
+ "kirchheim unter teck": {
+  "lat": 48.648615,
+  "lon": 9.450283,
+  "n": 1,
+  "name": "Kirchheim unter Teck",
+  "state_code": "BW"
+ },
+ "kirchheim-unter-teck": {
+  "lat": 48.648615,
+  "lon": 9.450283,
+  "n": 1,
+  "name": "Kirchheim unter Teck",
+  "state_code": "BW"
+ },
+ "kirchheimbolanden": {
+  "lat": 49.665559,
+  "lon": 8.014821,
+  "n": 1,
+  "name": "Kirchheimbolanden",
+  "state_code": "RP"
+ },
+ "kitzingen": {
+  "lat": 49.735157,
+  "lon": 10.162162,
+  "n": 1,
+  "name": "Kitzingen",
+  "state_code": "BY"
+ },
+ "kleve": {
+  "lat": 51.753977,
+  "lon": 6.150359,
+  "n": 2,
+  "name": "Kleve",
+  "state_code": "NW"
+ },
+ "koblenz": {
+  "lat": 50.354765,
+  "lon": 7.588052,
+  "n": 3,
+  "name": "Koblenz",
+  "state_code": "RP"
+ },
+ "koeln": {
+  "lat": 50.945357,
+  "lon": 6.94968,
+  "n": 4,
+  "name": "Köln",
+  "state_code": "NW"
+ },
+ "koenigs-wusterhausen": {
+  "lat": 52.30171,
+  "lon": 13.6256,
+  "n": 1,
+  "name": "Königs Wusterhausen",
+  "state_code": "BB"
+ },
+ "koenigswinter": {
+  "lat": 50.704892,
+  "lon": 7.265652,
+  "n": 1,
+  "name": "Königswinter",
+  "state_code": "NW"
+ },
+ "korbach": {
+  "lat": 51.278873,
+  "lon": 8.863602,
+  "n": 2,
+  "name": "Korbach",
+  "state_code": "HE"
+ },
+ "kornwestheim": {
+  "lat": 48.862692,
+  "lon": 9.17959,
+  "n": 1,
+  "name": "Kornwestheim",
+  "state_code": "BW"
+ },
+ "krefeld": {
+  "lat": 51.334475,
+  "lon": 6.559305,
+  "n": 1,
+  "name": "Krefeld",
+  "state_code": "NW"
+ },
+ "kronach": {
+  "lat": 50.197281,
+  "lon": 11.351306,
+  "n": 1,
+  "name": "Kronach",
+  "state_code": "BY"
+ },
+ "kuenzelsau": {
+  "lat": 49.280144,
+  "lon": 9.68885,
+  "n": 1,
+  "name": "Künzelsau",
+  "state_code": "BW"
+ },
+ "kusel": {
+  "lat": 49.540005,
+  "lon": 7.397655,
+  "n": 1,
+  "name": "Kusel",
+  "state_code": "RP"
+ },
+ "köln": {
+  "lat": 50.945357,
+  "lon": 6.94968,
+  "n": 4,
+  "name": "Köln",
+  "state_code": "NW"
+ },
+ "königs wusterhausen": {
+  "lat": 52.30171,
+  "lon": 13.6256,
+  "n": 1,
+  "name": "Königs Wusterhausen",
+  "state_code": "BB"
+ },
+ "königswinter": {
+  "lat": 50.704892,
+  "lon": 7.265652,
+  "n": 1,
+  "name": "Königswinter",
+  "state_code": "NW"
+ },
+ "künzelsau": {
+  "lat": 49.280144,
+  "lon": 9.68885,
+  "n": 1,
+  "name": "Künzelsau",
+  "state_code": "BW"
+ },
+ "laatzen": {
+  "lat": 52.311777,
+  "lon": 9.803053,
+  "n": 1,
+  "name": "Laatzen",
+  "state_code": "NI"
+ },
+ "lage": {
+  "lat": 51.988251,
+  "lon": 8.797416,
+  "n": 1,
+  "name": "Lage",
+  "state_code": "NW"
+ },
+ "landau a.d.isar": {
+  "lat": 48.670911,
+  "lon": 12.691838,
+  "n": 1,
+  "name": "Landau a.d.Isar",
+  "state_code": "BY"
+ },
+ "landau in der pfalz": {
+  "lat": 49.193116,
+  "lon": 8.12773,
+  "n": 2,
+  "name": "Landau in der Pfalz",
+  "state_code": "RP"
+ },
+ "landau-a-d-isar": {
+  "lat": 48.670911,
+  "lon": 12.691838,
+  "n": 1,
+  "name": "Landau a.d.Isar",
+  "state_code": "BY"
+ },
+ "landau-in-der-pfalz": {
+  "lat": 49.193116,
+  "lon": 8.12773,
+  "n": 2,
+  "name": "Landau in der Pfalz",
+  "state_code": "RP"
+ },
+ "landsberg am lech": {
+  "lat": 48.048261,
+  "lon": 10.876275,
+  "n": 1,
+  "name": "Landsberg am Lech",
+  "state_code": "BY"
+ },
+ "landsberg-am-lech": {
+  "lat": 48.048261,
+  "lon": 10.876275,
+  "n": 1,
+  "name": "Landsberg am Lech",
+  "state_code": "BY"
+ },
+ "landshut": {
+  "lat": 48.533675,
+  "lon": 12.149543,
+  "n": 1,
+  "name": "Landshut",
+  "state_code": "BY"
+ },
+ "langenfeld (rheinland)": {
+  "lat": 51.11287,
+  "lon": 6.951238,
+  "n": 1,
+  "name": "Langenfeld (Rheinland)",
+  "state_code": "NW"
+ },
+ "langenfeld-rheinland": {
+  "lat": 51.11287,
+  "lon": 6.951238,
+  "n": 1,
+  "name": "Langenfeld (Rheinland)",
+  "state_code": "NW"
+ },
+ "langenhagen": {
+  "lat": 52.445699,
+  "lon": 9.74462,
+  "n": 1,
+  "name": "Langenhagen",
+  "state_code": "NI"
+ },
+ "lauf a.d.pegnitz": {
+  "lat": 49.51094,
+  "lon": 11.281901,
+  "n": 1,
+  "name": "Lauf a.d.Pegnitz",
+  "state_code": "BY"
+ },
+ "lauf-a-d-pegnitz": {
+  "lat": 49.51094,
+  "lon": 11.281901,
+  "n": 1,
+  "name": "Lauf a.d.Pegnitz",
+  "state_code": "BY"
+ },
+ "leer (ostfriesland)": {
+  "lat": 53.226802,
+  "lon": 7.444929,
+  "n": 1,
+  "name": "Leer (Ostfriesland)",
+  "state_code": "NI"
+ },
+ "leer-ostfriesland": {
+  "lat": 53.226802,
+  "lon": 7.444929,
+  "n": 1,
+  "name": "Leer (Ostfriesland)",
+  "state_code": "NI"
+ },
+ "lehrte": {
+  "lat": 52.373729,
+  "lon": 9.975754,
+  "n": 1,
+  "name": "Lehrte",
+  "state_code": "NI"
+ },
+ "leipzig": {
+  "lat": 51.337121,
+  "lon": 12.376474,
+  "n": 6,
+  "name": "Leipzig",
+  "state_code": "SN"
+ },
+ "lengerich": {
+  "lat": 52.183654,
+  "lon": 7.864537,
+  "n": 1,
+  "name": "Lengerich",
+  "state_code": "NW"
+ },
+ "leverkusen": {
+  "lat": 51.050736,
+  "lon": 6.997139,
+  "n": 2,
+  "name": "Leverkusen",
+  "state_code": "NW"
+ },
+ "lich": {
+  "lat": 50.524072,
+  "lon": 8.810733,
+  "n": 1,
+  "name": "Lich",
+  "state_code": "HE"
+ },
+ "lilienthal": {
+  "lat": 53.140934,
+  "lon": 8.913792,
+  "n": 1,
+  "name": "Lilienthal",
+  "state_code": "NI"
+ },
+ "limburg a.d. lahn": {
+  "lat": 50.38567,
+  "lon": 8.057371,
+  "n": 1,
+  "name": "Limburg a.d. Lahn",
+  "state_code": "HE"
+ },
+ "limburg-a-d-lahn": {
+  "lat": 50.38567,
+  "lon": 8.057371,
+  "n": 1,
+  "name": "Limburg a.d. Lahn",
+  "state_code": "HE"
+ },
+ "lindau (bodensee)": {
+  "lat": 47.546076,
+  "lon": 9.676555,
+  "n": 1,
+  "name": "Lindau (Bodensee)",
+  "state_code": "BY"
+ },
+ "lindau-bodensee": {
+  "lat": 47.546076,
+  "lon": 9.676555,
+  "n": 1,
+  "name": "Lindau (Bodensee)",
+  "state_code": "BY"
+ },
+ "lingen (ems)": {
+  "lat": 52.531836,
+  "lon": 7.327691,
+  "n": 1,
+  "name": "Lingen (Ems)",
+  "state_code": "NI"
+ },
+ "lingen-ems": {
+  "lat": 52.531836,
+  "lon": 7.327691,
+  "n": 1,
+  "name": "Lingen (Ems)",
+  "state_code": "NI"
+ },
+ "lippstadt": {
+  "lat": 51.658484,
+  "lon": 8.349511,
+  "n": 1,
+  "name": "Lippstadt",
+  "state_code": "NW"
+ },
+ "loehne": {
+  "lat": 52.198297,
+  "lon": 8.715261,
+  "n": 1,
+  "name": "Löhne",
+  "state_code": "NW"
+ },
+ "loerrach": {
+  "lat": 47.61144,
+  "lon": 7.661801,
+  "n": 1,
+  "name": "Lörrach",
+  "state_code": "BW"
+ },
+ "lohr a. main": {
+  "lat": 49.995471,
+  "lon": 9.573463,
+  "n": 1,
+  "name": "Lohr a. Main",
+  "state_code": "BY"
+ },
+ "lohr-a-main": {
+  "lat": 49.995471,
+  "lon": 9.573463,
+  "n": 1,
+  "name": "Lohr a. Main",
+  "state_code": "BY"
+ },
+ "lorsch": {
+  "lat": 49.653856,
+  "lon": 8.56721,
+  "n": 1,
+  "name": "Lorsch",
+  "state_code": "HE"
+ },
+ "luckenwalde": {
+  "lat": 52.09248,
+  "lon": 13.160881,
+  "n": 1,
+  "name": "Luckenwalde",
+  "state_code": "BB"
+ },
+ "ludwigsburg": {
+  "lat": 48.890859,
+  "lon": 9.202506,
+  "n": 1,
+  "name": "Ludwigsburg",
+  "state_code": "BW"
+ },
+ "ludwigshafen am rhein": {
+  "lat": 49.483661,
+  "lon": 8.443387,
+  "n": 2,
+  "name": "Ludwigshafen am Rhein",
+  "state_code": "RP"
+ },
+ "ludwigshafen-am-rhein": {
+  "lat": 49.483661,
+  "lon": 8.443387,
+  "n": 2,
+  "name": "Ludwigshafen am Rhein",
+  "state_code": "RP"
+ },
+ "luedenscheid": {
+  "lat": 51.21609,
+  "lon": 7.633025,
+  "n": 1,
+  "name": "Lüdenscheid",
+  "state_code": "NW"
+ },
+ "luedinghausen": {
+  "lat": 51.771673,
+  "lon": 7.440741,
+  "n": 1,
+  "name": "Lüdinghausen",
+  "state_code": "NW"
+ },
+ "lueneburg": {
+  "lat": 53.249982,
+  "lon": 10.412433,
+  "n": 2,
+  "name": "Lüneburg",
+  "state_code": "NI"
+ },
+ "luenen": {
+  "lat": 51.613881,
+  "lon": 7.525573,
+  "n": 1,
+  "name": "Lünen",
+  "state_code": "NW"
+ },
+ "lutherstadt eisleben": {
+  "lat": 51.528617,
+  "lon": 11.543972,
+  "n": 1,
+  "name": "Lutherstadt Eisleben",
+  "state_code": "ST"
+ },
+ "lutherstadt-eisleben": {
+  "lat": 51.528617,
+  "lon": 11.543972,
+  "n": 1,
+  "name": "Lutherstadt Eisleben",
+  "state_code": "ST"
+ },
+ "löhne": {
+  "lat": 52.198297,
+  "lon": 8.715261,
+  "n": 1,
+  "name": "Löhne",
+  "state_code": "NW"
+ },
+ "lörrach": {
+  "lat": 47.61144,
+  "lon": 7.661801,
+  "n": 1,
+  "name": "Lörrach",
+  "state_code": "BW"
+ },
+ "lüdenscheid": {
+  "lat": 51.21609,
+  "lon": 7.633025,
+  "n": 1,
+  "name": "Lüdenscheid",
+  "state_code": "NW"
+ },
+ "lüdinghausen": {
+  "lat": 51.771673,
+  "lon": 7.440741,
+  "n": 1,
+  "name": "Lüdinghausen",
+  "state_code": "NW"
+ },
+ "lüneburg": {
+  "lat": 53.249982,
+  "lon": 10.412433,
+  "n": 2,
+  "name": "Lüneburg",
+  "state_code": "NI"
+ },
+ "lünen": {
+  "lat": 51.613881,
+  "lon": 7.525573,
+  "n": 1,
+  "name": "Lünen",
+  "state_code": "NW"
+ },
+ "magdeburg": {
+  "lat": 52.12605,
+  "lon": 11.623684,
+  "n": 2,
+  "name": "Magdeburg",
+  "state_code": "ST"
+ },
+ "mainburg": {
+  "lat": 48.641305,
+  "lon": 11.76714,
+  "n": 1,
+  "name": "Mainburg",
+  "state_code": "BY"
+ },
+ "mainz": {
+  "lat": 50.003198,
+  "lon": 8.265188,
+  "n": 3,
+  "name": "Mainz",
+  "state_code": "RP"
+ },
+ "marburg": {
+  "lat": 50.810622,
+  "lon": 8.775026,
+  "n": 3,
+  "name": "Marburg",
+  "state_code": "HE"
+ },
+ "marl": {
+  "lat": 51.660529,
+  "lon": 7.117282,
+  "n": 1,
+  "name": "Marl",
+  "state_code": "NW"
+ },
+ "maxhuette-haidhof": {
+  "lat": 49.185731,
+  "lon": 12.098451,
+  "n": 1,
+  "name": "Maxhütte-Haidhof",
+  "state_code": "BY"
+ },
+ "maxhütte-haidhof": {
+  "lat": 49.185731,
+  "lon": 12.098451,
+  "n": 1,
+  "name": "Maxhütte-Haidhof",
+  "state_code": "BY"
+ },
+ "meerbusch": {
+  "lat": 51.270593,
+  "lon": 6.620908,
+  "n": 1,
+  "name": "Meerbusch",
+  "state_code": "NW"
+ },
+ "mellrichstadt": {
+  "lat": 50.428649,
+  "lon": 10.302155,
+  "n": 1,
+  "name": "Mellrichstadt",
+  "state_code": "BY"
+ },
+ "memmingen": {
+  "lat": 47.989144,
+  "lon": 10.17957,
+  "n": 1,
+  "name": "Memmingen",
+  "state_code": "BY"
+ },
+ "menden (sauerland)": {
+  "lat": 51.440609,
+  "lon": 7.785014,
+  "n": 1,
+  "name": "Menden (Sauerland)",
+  "state_code": "NW"
+ },
+ "menden-sauerland": {
+  "lat": 51.440609,
+  "lon": 7.785014,
+  "n": 1,
+  "name": "Menden (Sauerland)",
+  "state_code": "NW"
+ },
+ "meppen": {
+  "lat": 52.692102,
+  "lon": 7.298609,
+  "n": 1,
+  "name": "Meppen",
+  "state_code": "NI"
+ },
+ "merseburg": {
+  "lat": 51.347282,
+  "lon": 11.984516,
+  "n": 2,
+  "name": "Merseburg",
+  "state_code": "ST"
+ },
+ "merzig": {
+  "lat": 49.439561,
+  "lon": 6.637773,
+  "n": 1,
+  "name": "Merzig",
+  "state_code": "SL"
+ },
+ "meschede": {
+  "lat": 51.343145,
+  "lon": 8.284085,
+  "n": 1,
+  "name": "Meschede",
+  "state_code": "NW"
+ },
+ "mettmann": {
+  "lat": 51.252758,
+  "lon": 6.978635,
+  "n": 1,
+  "name": "Mettmann",
+  "state_code": "NW"
+ },
+ "mindelheim": {
+  "lat": 48.045938,
+  "lon": 10.486064,
+  "n": 1,
+  "name": "Mindelheim",
+  "state_code": "BY"
+ },
+ "minden": {
+  "lat": 52.286034,
+  "lon": 8.90888,
+  "n": 1,
+  "name": "Minden",
+  "state_code": "NW"
+ },
+ "moenchengladbach": {
+  "lat": 51.192023,
+  "lon": 6.438735,
+  "n": 2,
+  "name": "Mönchengladbach",
+  "state_code": "NW"
+ },
+ "moers": {
+  "lat": 51.453199,
+  "lon": 6.63157,
+  "n": 1,
+  "name": "Moers",
+  "state_code": "NW"
+ },
+ "monheim am rhein": {
+  "lat": 51.085795,
+  "lon": 6.889607,
+  "n": 1,
+  "name": "Monheim am Rhein",
+  "state_code": "NW"
+ },
+ "monheim-am-rhein": {
+  "lat": 51.085795,
+  "lon": 6.889607,
+  "n": 1,
+  "name": "Monheim am Rhein",
+  "state_code": "NW"
+ },
+ "montabaur": {
+  "lat": 50.430583,
+  "lon": 7.828449,
+  "n": 1,
+  "name": "Montabaur",
+  "state_code": "RP"
+ },
+ "moosburg a.d.isar": {
+  "lat": 48.468228,
+  "lon": 11.935454,
+  "n": 1,
+  "name": "Moosburg a.d.Isar",
+  "state_code": "BY"
+ },
+ "moosburg-a-d-isar": {
+  "lat": 48.468228,
+  "lon": 11.935454,
+  "n": 1,
+  "name": "Moosburg a.d.Isar",
+  "state_code": "BY"
+ },
+ "mosbach": {
+  "lat": 49.351133,
+  "lon": 9.144685,
+  "n": 1,
+  "name": "Mosbach",
+  "state_code": "BW"
+ },
+ "muehldorf-a-inn": {
+  "lat": 48.25594,
+  "lon": 12.526903,
+  "n": 1,
+  "name": "Mühldorf a. Inn",
+  "state_code": "BY"
+ },
+ "muelheim-an-der-ruhr": {
+  "lat": 51.433028,
+  "lon": 6.88393,
+  "n": 2,
+  "name": "Mülheim an der Ruhr",
+  "state_code": "NW"
+ },
+ "muellheim": {
+  "lat": 47.806253,
+  "lon": 7.63159,
+  "n": 1,
+  "name": "Müllheim",
+  "state_code": "BW"
+ },
+ "muenchen": {
+  "lat": 48.150441,
+  "lon": 11.569775,
+  "n": 7,
+  "name": "München",
+  "state_code": "BY"
+ },
+ "muenster": {
+  "lat": 51.959505,
+  "lon": 7.62942,
+  "n": 2,
+  "name": "Münster",
+  "state_code": "NW"
+ },
+ "mönchengladbach": {
+  "lat": 51.192023,
+  "lon": 6.438735,
+  "n": 2,
+  "name": "Mönchengladbach",
+  "state_code": "NW"
+ },
+ "mühldorf a. inn": {
+  "lat": 48.25594,
+  "lon": 12.526903,
+  "n": 1,
+  "name": "Mühldorf a. Inn",
+  "state_code": "BY"
+ },
+ "mülheim an der ruhr": {
+  "lat": 51.433028,
+  "lon": 6.88393,
+  "n": 2,
+  "name": "Mülheim an der Ruhr",
+  "state_code": "NW"
+ },
+ "müllheim": {
+  "lat": 47.806253,
+  "lon": 7.63159,
+  "n": 1,
+  "name": "Müllheim",
+  "state_code": "BW"
+ },
+ "münchen": {
+  "lat": 48.150441,
+  "lon": 11.569775,
+  "n": 7,
+  "name": "München",
+  "state_code": "BY"
+ },
+ "münster": {
+  "lat": 51.959505,
+  "lon": 7.62942,
+  "n": 2,
+  "name": "Münster",
+  "state_code": "NW"
+ },
+ "nagold": {
+  "lat": 48.550721,
+  "lon": 8.724828,
+  "n": 1,
+  "name": "Nagold",
+  "state_code": "BW"
+ },
+ "neckarsulm": {
+  "lat": 49.194886,
+  "lon": 9.225236,
+  "n": 1,
+  "name": "Neckarsulm",
+  "state_code": "BW"
+ },
+ "neu-ulm": {
+  "lat": 48.387785,
+  "lon": 10.032331,
+  "n": 1,
+  "name": "Neu-Ulm",
+  "state_code": "BY"
+ },
+ "neubrandenburg": {
+  "lat": 53.554494,
+  "lon": 13.271576,
+  "n": 1,
+  "name": "Neubrandenburg",
+  "state_code": "MV"
+ },
+ "neuburg a.d.donau": {
+  "lat": 48.733514,
+  "lon": 11.178076,
+  "n": 1,
+  "name": "Neuburg a.d.Donau",
+  "state_code": "BY"
+ },
+ "neuburg-a-d-donau": {
+  "lat": 48.733514,
+  "lon": 11.178076,
+  "n": 1,
+  "name": "Neuburg a.d.Donau",
+  "state_code": "BY"
+ },
+ "neufahrn b. freising": {
+  "lat": 48.317104,
+  "lon": 11.662832,
+  "n": 1,
+  "name": "Neufahrn b. Freising",
+  "state_code": "BY"
+ },
+ "neufahrn-b-freising": {
+  "lat": 48.317104,
+  "lon": 11.662832,
+  "n": 1,
+  "name": "Neufahrn b. Freising",
+  "state_code": "BY"
+ },
+ "neumarkt i.d.opf.": {
+  "lat": 49.276652,
+  "lon": 11.45767,
+  "n": 1,
+  "name": "Neumarkt i.d.OPf.",
+  "state_code": "BY"
+ },
+ "neumarkt-i-d-opf": {
+  "lat": 49.276652,
+  "lon": 11.45767,
+  "n": 1,
+  "name": "Neumarkt i.d.OPf.",
+  "state_code": "BY"
+ },
+ "neunkirchen": {
+  "lat": 49.345529,
+  "lon": 7.179861,
+  "n": 1,
+  "name": "Neunkirchen",
+  "state_code": "SL"
+ },
+ "neuruppin": {
+  "lat": 52.948193,
+  "lon": 12.822743,
+  "n": 1,
+  "name": "Neuruppin",
+  "state_code": "BB"
+ },
+ "neuss": {
+  "lat": 51.197854,
+  "lon": 6.695474,
+  "n": 1,
+  "name": "Neuss",
+  "state_code": "NW"
+ },
+ "neustadt am rübenberge": {
+  "lat": 52.50255,
+  "lon": 9.463276,
+  "n": 1,
+  "name": "Neustadt am Rübenberge",
+  "state_code": "NI"
+ },
+ "neustadt an der weinstraße": {
+  "lat": 49.354146,
+  "lon": 8.131303,
+  "n": 1,
+  "name": "Neustadt an der Weinstraße",
+  "state_code": "RP"
+ },
+ "neustadt-am-ruebenberge": {
+  "lat": 52.50255,
+  "lon": 9.463276,
+  "n": 1,
+  "name": "Neustadt am Rübenberge",
+  "state_code": "NI"
+ },
+ "neustadt-an-der-weinstrasse": {
+  "lat": 49.354146,
+  "lon": 8.131303,
+  "n": 1,
+  "name": "Neustadt an der Weinstraße",
+  "state_code": "RP"
+ },
+ "neutraubling": {
+  "lat": 48.988999,
+  "lon": 12.19213,
+  "n": 1,
+  "name": "Neutraubling",
+  "state_code": "BY"
+ },
+ "neuwied": {
+  "lat": 50.440786,
+  "lon": 7.470043,
+  "n": 2,
+  "name": "Neuwied",
+  "state_code": "RP"
+ },
+ "nienburg (weser)": {
+  "lat": 52.637645,
+  "lon": 9.214232,
+  "n": 1,
+  "name": "Nienburg (Weser)",
+  "state_code": "NI"
+ },
+ "nienburg-weser": {
+  "lat": 52.637645,
+  "lon": 9.214232,
+  "n": 1,
+  "name": "Nienburg (Weser)",
+  "state_code": "NI"
+ },
+ "noerdlingen": {
+  "lat": 48.851675,
+  "lon": 10.488397,
+  "n": 1,
+  "name": "Nördlingen",
+  "state_code": "BY"
+ },
+ "norden": {
+  "lat": 53.595252,
+  "lon": 7.207072,
+  "n": 1,
+  "name": "Norden",
+  "state_code": "NI"
+ },
+ "nordhorn": {
+  "lat": 52.427965,
+  "lon": 7.067567,
+  "n": 1,
+  "name": "Nordhorn",
+  "state_code": "NI"
+ },
+ "nuernberg": {
+  "lat": 49.44892,
+  "lon": 11.082066,
+  "n": 2,
+  "name": "Nürnberg",
+  "state_code": "BY"
+ },
+ "nuertingen": {
+  "lat": 48.627453,
+  "lon": 9.335703,
+  "n": 1,
+  "name": "Nürtingen",
+  "state_code": "BW"
+ },
+ "nördlingen": {
+  "lat": 48.851675,
+  "lon": 10.488397,
+  "n": 1,
+  "name": "Nördlingen",
+  "state_code": "BY"
+ },
+ "nürnberg": {
+  "lat": 49.44892,
+  "lon": 11.082066,
+  "n": 2,
+  "name": "Nürnberg",
+  "state_code": "BY"
+ },
+ "nürtingen": {
+  "lat": 48.627453,
+  "lon": 9.335703,
+  "n": 1,
+  "name": "Nürtingen",
+  "state_code": "BW"
+ },
+ "oberhausen": {
+  "lat": 51.492993,
+  "lon": 6.849663,
+  "n": 2,
+  "name": "Oberhausen",
+  "state_code": "NW"
+ },
+ "oberschleissheim": {
+  "lat": 48.258285,
+  "lon": 11.548088,
+  "n": 1,
+  "name": "Oberschleißheim",
+  "state_code": "BY"
+ },
+ "oberschleißheim": {
+  "lat": 48.258285,
+  "lon": 11.548088,
+  "n": 1,
+  "name": "Oberschleißheim",
+  "state_code": "BY"
+ },
+ "oberursel (taunus)": {
+  "lat": 50.20048,
+  "lon": 8.577274,
+  "n": 1,
+  "name": "Oberursel (Taunus)",
+  "state_code": "HE"
+ },
+ "oberursel-taunus": {
+  "lat": 50.20048,
+  "lon": 8.577274,
+  "n": 1,
+  "name": "Oberursel (Taunus)",
+  "state_code": "HE"
+ },
+ "ochtrup": {
+  "lat": 52.214203,
+  "lon": 7.187351,
+  "n": 1,
+  "name": "Ochtrup",
+  "state_code": "NW"
+ },
+ "oehringen": {
+  "lat": 49.201925,
+  "lon": 9.531148,
+  "n": 1,
+  "name": "Öhringen",
+  "state_code": "BW"
+ },
+ "oelde": {
+  "lat": 51.825432,
+  "lon": 8.14258,
+  "n": 1,
+  "name": "Oelde",
+  "state_code": "NW"
+ },
+ "oer-erkenschwick": {
+  "lat": 51.64345,
+  "lon": 7.257392,
+  "n": 1,
+  "name": "Oer-Erkenschwick",
+  "state_code": "NW"
+ },
+ "offenbach am main": {
+  "lat": 50.106498,
+  "lon": 8.763176,
+  "n": 1,
+  "name": "Offenbach am Main",
+  "state_code": "HE"
+ },
+ "offenbach-am-main": {
+  "lat": 50.106498,
+  "lon": 8.763176,
+  "n": 1,
+  "name": "Offenbach am Main",
+  "state_code": "HE"
+ },
+ "offenburg": {
+  "lat": 48.468804,
+  "lon": 7.956649,
+  "n": 1,
+  "name": "Offenburg",
+  "state_code": "BW"
+ },
+ "oldenburg": {
+  "lat": 53.144494,
+  "lon": 8.218762,
+  "n": 2,
+  "name": "Oldenburg",
+  "state_code": "NI"
+ },
+ "olpe": {
+  "lat": 51.024516,
+  "lon": 7.846368,
+  "n": 2,
+  "name": "Olpe",
+  "state_code": "NW"
+ },
+ "oranienburg": {
+  "lat": 52.751117,
+  "lon": 13.232361,
+  "n": 1,
+  "name": "Oranienburg",
+  "state_code": "BB"
+ },
+ "osnabrueck": {
+  "lat": 52.266594,
+  "lon": 8.059346,
+  "n": 5,
+  "name": "Osnabrück",
+  "state_code": "NI"
+ },
+ "osnabrück": {
+  "lat": 52.266594,
+  "lon": 8.059346,
+  "n": 5,
+  "name": "Osnabrück",
+  "state_code": "NI"
+ },
+ "osterburg (altmark)": {
+  "lat": 52.78604,
+  "lon": 11.757405,
+  "n": 1,
+  "name": "Osterburg (Altmark)",
+  "state_code": "ST"
+ },
+ "osterburg-altmark": {
+  "lat": 52.78604,
+  "lon": 11.757405,
+  "n": 1,
+  "name": "Osterburg (Altmark)",
+  "state_code": "ST"
+ },
+ "osterholz-scharmbeck": {
+  "lat": 53.223975,
+  "lon": 8.788542,
+  "n": 1,
+  "name": "Osterholz-Scharmbeck",
+  "state_code": "NI"
+ },
+ "ostfildern": {
+  "lat": 48.71431,
+  "lon": 9.301898,
+  "n": 1,
+  "name": "Ostfildern",
+  "state_code": "BW"
+ },
+ "ottobrunn": {
+  "lat": 48.072052,
+  "lon": 11.652869,
+  "n": 1,
+  "name": "Ottobrunn",
+  "state_code": "BY"
+ },
+ "ottweiler": {
+  "lat": 49.402451,
+  "lon": 7.167547,
+  "n": 1,
+  "name": "Ottweiler",
+  "state_code": "SL"
+ },
+ "overath": {
+  "lat": 50.949883,
+  "lon": 7.218015,
+  "n": 1,
+  "name": "Overath",
+  "state_code": "NW"
+ },
+ "paderborn": {
+  "lat": 51.710881,
+  "lon": 8.746472,
+  "n": 2,
+  "name": "Paderborn",
+  "state_code": "NW"
+ },
+ "papenburg": {
+  "lat": 53.07772,
+  "lon": 7.396025,
+  "n": 1,
+  "name": "Papenburg",
+  "state_code": "NI"
+ },
+ "parchim": {
+  "lat": 53.426615,
+  "lon": 11.835475,
+  "n": 2,
+  "name": "Parchim",
+  "state_code": "MV"
+ },
+ "pasewalk": {
+  "lat": 53.510681,
+  "lon": 14.001087,
+  "n": 1,
+  "name": "Pasewalk",
+  "state_code": "MV"
+ },
+ "passau": {
+  "lat": 48.571937,
+  "lon": 13.460383,
+  "n": 1,
+  "name": "Passau",
+  "state_code": "BY"
+ },
+ "peine": {
+  "lat": 52.324657,
+  "lon": 10.225635,
+  "n": 1,
+  "name": "Peine",
+  "state_code": "NI"
+ },
+ "perleberg": {
+  "lat": 53.073582,
+  "lon": 11.868651,
+  "n": 1,
+  "name": "Perleberg",
+  "state_code": "BB"
+ },
+ "pfaffenhofen a.d.ilm": {
+  "lat": 48.530078,
+  "lon": 11.506167,
+  "n": 1,
+  "name": "Pfaffenhofen a.d.Ilm",
+  "state_code": "BY"
+ },
+ "pfaffenhofen-a-d-ilm": {
+  "lat": 48.530078,
+  "lon": 11.506167,
+  "n": 1,
+  "name": "Pfaffenhofen a.d.Ilm",
+  "state_code": "BY"
+ },
+ "pfarrkirchen": {
+  "lat": 48.432208,
+  "lon": 12.939229,
+  "n": 1,
+  "name": "Pfarrkirchen",
+  "state_code": "BY"
+ },
+ "pforzheim": {
+  "lat": 48.889896,
+  "lon": 8.696498,
+  "n": 2,
+  "name": "Pforzheim",
+  "state_code": "BW"
+ },
+ "pfullendorf": {
+  "lat": 47.924349,
+  "lon": 9.255254,
+  "n": 1,
+  "name": "Pfullendorf",
+  "state_code": "BW"
+ },
+ "pirmasens": {
+  "lat": 49.201236,
+  "lon": 7.616427,
+  "n": 2,
+  "name": "Pirmasens",
+  "state_code": "RP"
+ },
+ "pirna": {
+  "lat": 50.955157,
+  "lon": 13.940839,
+  "n": 1,
+  "name": "Pirna",
+  "state_code": "SN"
+ },
+ "plauen": {
+  "lat": 50.49394,
+  "lon": 12.145667,
+  "n": 1,
+  "name": "Plauen",
+  "state_code": "SN"
+ },
+ "potsdam": {
+  "lat": 52.397192,
+  "lon": 13.059287,
+  "n": 1,
+  "name": "Potsdam",
+  "state_code": "BB"
+ },
+ "prenzlau": {
+  "lat": 53.321535,
+  "lon": 13.875013,
+  "n": 1,
+  "name": "Prenzlau",
+  "state_code": "BB"
+ },
+ "puchheim": {
+  "lat": 48.170747,
+  "lon": 11.351963,
+  "n": 1,
+  "name": "Puchheim",
+  "state_code": "BY"
+ },
+ "quedlinburg": {
+  "lat": 51.787886,
+  "lon": 11.145485,
+  "n": 1,
+  "name": "Quedlinburg",
+  "state_code": "ST"
+ },
+ "radebeul": {
+  "lat": 51.099051,
+  "lon": 13.679567,
+  "n": 1,
+  "name": "Radebeul",
+  "state_code": "SN"
+ },
+ "rainau": {
+  "lat": 48.928905,
+  "lon": 10.137466,
+  "n": 1,
+  "name": "Rainau",
+  "state_code": "BW"
+ },
+ "rastatt": {
+  "lat": 48.860729,
+  "lon": 8.211592,
+  "n": 1,
+  "name": "Rastatt",
+  "state_code": "BW"
+ },
+ "ratingen": {
+  "lat": 51.297522,
+  "lon": 6.848731,
+  "n": 1,
+  "name": "Ratingen",
+  "state_code": "NW"
+ },
+ "ravensburg": {
+  "lat": 47.786712,
+  "lon": 9.617528,
+  "n": 1,
+  "name": "Ravensburg",
+  "state_code": "BW"
+ },
+ "recklinghausen": {
+  "lat": 51.616586,
+  "lon": 7.195561,
+  "n": 1,
+  "name": "Recklinghausen",
+  "state_code": "NW"
+ },
+ "regen": {
+  "lat": 48.972251,
+  "lon": 13.127653,
+  "n": 1,
+  "name": "Regen",
+  "state_code": "BY"
+ },
+ "regensburg": {
+  "lat": 49.020051,
+  "lon": 12.093269,
+  "n": 1,
+  "name": "Regensburg",
+  "state_code": "BY"
+ },
+ "remscheid": {
+  "lat": 51.181965,
+  "lon": 7.189661,
+  "n": 1,
+  "name": "Remscheid",
+  "state_code": "NW"
+ },
+ "reutlingen": {
+  "lat": 48.489842,
+  "lon": 9.211004,
+  "n": 1,
+  "name": "Reutlingen",
+  "state_code": "BW"
+ },
+ "rheda-wiedenbrueck": {
+  "lat": 51.835763,
+  "lon": 8.310723,
+  "n": 1,
+  "name": "Rheda-Wiedenbrück",
+  "state_code": "NW"
+ },
+ "rheda-wiedenbrück": {
+  "lat": 51.835763,
+  "lon": 8.310723,
+  "n": 1,
+  "name": "Rheda-Wiedenbrück",
+  "state_code": "NW"
+ },
+ "rheinbach": {
+  "lat": 50.625374,
+  "lon": 6.954739,
+  "n": 1,
+  "name": "Rheinbach",
+  "state_code": "NW"
+ },
+ "rheinberg": {
+  "lat": 51.549269,
+  "lon": 6.595473,
+  "n": 1,
+  "name": "Rheinberg",
+  "state_code": "NW"
+ },
+ "rheine": {
+  "lat": 52.279756,
+  "lon": 7.432281,
+  "n": 1,
+  "name": "Rheine",
+  "state_code": "NW"
+ },
+ "rheinfelden (baden)": {
+  "lat": 47.563947,
+  "lon": 7.787396,
+  "n": 1,
+  "name": "Rheinfelden (Baden)",
+  "state_code": "BW"
+ },
+ "rheinfelden-baden": {
+  "lat": 47.563947,
+  "lon": 7.787396,
+  "n": 1,
+  "name": "Rheinfelden (Baden)",
+  "state_code": "BW"
+ },
+ "ribnitz-damgarten": {
+  "lat": 54.243784,
+  "lon": 12.428174,
+  "n": 1,
+  "name": "Ribnitz-Damgarten",
+  "state_code": "MV"
+ },
+ "rosenheim": {
+  "lat": 47.856291,
+  "lon": 12.125204,
+  "n": 1,
+  "name": "Rosenheim",
+  "state_code": "BY"
+ },
+ "rostock": {
+  "lat": 54.085597,
+  "lon": 12.123581,
+  "n": 2,
+  "name": "Rostock",
+  "state_code": "MV"
+ },
+ "rotenburg (wümme)": {
+  "lat": 53.108411,
+  "lon": 9.405544,
+  "n": 1,
+  "name": "Rotenburg (Wümme)",
+  "state_code": "NI"
+ },
+ "rotenburg-wuemme": {
+  "lat": 53.108411,
+  "lon": 9.405544,
+  "n": 1,
+  "name": "Rotenburg (Wümme)",
+  "state_code": "NI"
+ },
+ "rottenburg a.d.laaber": {
+  "lat": 48.703834,
+  "lon": 12.04102,
+  "n": 1,
+  "name": "Rottenburg a.d.Laaber",
+  "state_code": "BY"
+ },
+ "rottenburg-a-d-laaber": {
+  "lat": 48.703834,
+  "lon": 12.04102,
+  "n": 1,
+  "name": "Rottenburg a.d.Laaber",
+  "state_code": "BY"
+ },
+ "ruesselsheim-am-main": {
+  "lat": 49.991789,
+  "lon": 8.42515,
+  "n": 1,
+  "name": "Rüsselsheim am Main",
+  "state_code": "HE"
+ },
+ "rüsselsheim am main": {
+  "lat": 49.991789,
+  "lon": 8.42515,
+  "n": 1,
+  "name": "Rüsselsheim am Main",
+  "state_code": "HE"
+ },
+ "saarbruecken": {
+  "lat": 49.230638,
+  "lon": 6.990604,
+  "n": 1,
+  "name": "Saarbrücken",
+  "state_code": "SL"
+ },
+ "saarbrücken": {
+  "lat": 49.230638,
+  "lon": 6.990604,
+  "n": 1,
+  "name": "Saarbrücken",
+  "state_code": "SL"
+ },
+ "saarlouis": {
+  "lat": 49.312838,
+  "lon": 6.750506,
+  "n": 1,
+  "name": "Saarlouis",
+  "state_code": "SL"
+ },
+ "salzgitter": {
+  "lat": 52.152619,
+  "lon": 10.324331,
+  "n": 1,
+  "name": "Salzgitter",
+  "state_code": "NI"
+ },
+ "salzwedel": {
+  "lat": 52.857434,
+  "lon": 11.149948,
+  "n": 1,
+  "name": "Salzwedel",
+  "state_code": "ST"
+ },
+ "schieder-schwalenberg": {
+  "lat": 51.916402,
+  "lon": 9.153901,
+  "n": 1,
+  "name": "Schieder-Schwalenberg",
+  "state_code": "NW"
+ },
+ "schramberg": {
+  "lat": 48.225645,
+  "lon": 8.385045,
+  "n": 1,
+  "name": "Schramberg",
+  "state_code": "BW"
+ },
+ "schrobenhausen": {
+  "lat": 48.562094,
+  "lon": 11.26443,
+  "n": 1,
+  "name": "Schrobenhausen",
+  "state_code": "BY"
+ },
+ "schwabach": {
+  "lat": 49.328578,
+  "lon": 11.020175,
+  "n": 1,
+  "name": "Schwabach",
+  "state_code": "BY"
+ },
+ "schwaebisch-gmuend": {
+  "lat": 48.798061,
+  "lon": 9.796332,
+  "n": 1,
+  "name": "Schwäbisch Gmünd",
+  "state_code": "BW"
+ },
+ "schwaebisch-hall": {
+  "lat": 49.114555,
+  "lon": 9.754485,
+  "n": 2,
+  "name": "Schwäbisch Hall",
+  "state_code": "BW"
+ },
+ "schwedt /oder": {
+  "lat": 53.058775,
+  "lon": 14.294715,
+  "n": 1,
+  "name": "Schwedt /Oder",
+  "state_code": "BB"
+ },
+ "schwedt-oder": {
+  "lat": 53.058775,
+  "lon": 14.294715,
+  "n": 1,
+  "name": "Schwedt /Oder",
+  "state_code": "BB"
+ },
+ "schweinfurt": {
+  "lat": 50.044726,
+  "lon": 10.234838,
+  "n": 1,
+  "name": "Schweinfurt",
+  "state_code": "BY"
+ },
+ "schwerin": {
+  "lat": 53.639665,
+  "lon": 11.411719,
+  "n": 2,
+  "name": "Schwerin",
+  "state_code": "MV"
+ },
+ "schwerte": {
+  "lat": 51.439857,
+  "lon": 7.568451,
+  "n": 1,
+  "name": "Schwerte",
+  "state_code": "NW"
+ },
+ "schwäbisch gmünd": {
+  "lat": 48.798061,
+  "lon": 9.796332,
+  "n": 1,
+  "name": "Schwäbisch Gmünd",
+  "state_code": "BW"
+ },
+ "schwäbisch hall": {
+  "lat": 49.114555,
+  "lon": 9.754485,
+  "n": 2,
+  "name": "Schwäbisch Hall",
+  "state_code": "BW"
+ },
+ "seevetal": {
+  "lat": 53.398564,
+  "lon": 10.041285,
+  "n": 1,
+  "name": "Seevetal",
+  "state_code": "NI"
+ },
+ "selb": {
+  "lat": 50.166326,
+  "lon": 12.142697,
+  "n": 1,
+  "name": "Selb",
+  "state_code": "BY"
+ },
+ "selm": {
+  "lat": 51.690409,
+  "lon": 7.467445,
+  "n": 1,
+  "name": "Selm",
+  "state_code": "NW"
+ },
+ "senftenberg": {
+  "lat": 51.517841,
+  "lon": 14.004087,
+  "n": 1,
+  "name": "Senftenberg",
+  "state_code": "BB"
+ },
+ "siegburg": {
+  "lat": 50.797755,
+  "lon": 7.205498,
+  "n": 1,
+  "name": "Siegburg",
+  "state_code": "NW"
+ },
+ "siegen": {
+  "lat": 50.873091,
+  "lon": 8.022337,
+  "n": 2,
+  "name": "Siegen",
+  "state_code": "NW"
+ },
+ "singen (hohentwiel)": {
+  "lat": 47.76394,
+  "lon": 8.840003,
+  "n": 1,
+  "name": "Singen (Hohentwiel)",
+  "state_code": "BW"
+ },
+ "singen-hohentwiel": {
+  "lat": 47.76394,
+  "lon": 8.840003,
+  "n": 1,
+  "name": "Singen (Hohentwiel)",
+  "state_code": "BW"
+ },
+ "sinsheim": {
+  "lat": 49.251626,
+  "lon": 8.875082,
+  "n": 1,
+  "name": "Sinsheim",
+  "state_code": "BW"
+ },
+ "soest": {
+  "lat": 51.573577,
+  "lon": 8.111502,
+  "n": 2,
+  "name": "Soest",
+  "state_code": "NW"
+ },
+ "solingen": {
+  "lat": 51.171212,
+  "lon": 7.081227,
+  "n": 2,
+  "name": "Solingen",
+  "state_code": "NW"
+ },
+ "sonthofen": {
+  "lat": 47.512521,
+  "lon": 10.291026,
+  "n": 1,
+  "name": "Sonthofen",
+  "state_code": "BY"
+ },
+ "speyer": {
+  "lat": 49.321323,
+  "lon": 8.430568,
+  "n": 1,
+  "name": "Speyer",
+  "state_code": "RP"
+ },
+ "spremberg": {
+  "lat": 51.572404,
+  "lon": 14.372324,
+  "n": 1,
+  "name": "Spremberg",
+  "state_code": "BB"
+ },
+ "st-ingbert": {
+  "lat": 49.278593,
+  "lon": 7.111548,
+  "n": 1,
+  "name": "St. Ingbert",
+  "state_code": "SL"
+ },
+ "st-wendel": {
+  "lat": 49.464676,
+  "lon": 7.17468,
+  "n": 1,
+  "name": "St. Wendel",
+  "state_code": "SL"
+ },
+ "st. ingbert": {
+  "lat": 49.278593,
+  "lon": 7.111548,
+  "n": 1,
+  "name": "St. Ingbert",
+  "state_code": "SL"
+ },
+ "st. wendel": {
+  "lat": 49.464676,
+  "lon": 7.17468,
+  "n": 1,
+  "name": "St. Wendel",
+  "state_code": "SL"
+ },
+ "stade": {
+  "lat": 53.598554,
+  "lon": 9.473686,
+  "n": 1,
+  "name": "Stade",
+  "state_code": "NI"
+ },
+ "stadtallendorf": {
+  "lat": 50.816411,
+  "lon": 9.016536,
+  "n": 1,
+  "name": "Stadtallendorf",
+  "state_code": "HE"
+ },
+ "stadthagen": {
+  "lat": 52.310119,
+  "lon": 9.192332,
+  "n": 1,
+  "name": "Stadthagen",
+  "state_code": "NI"
+ },
+ "starnberg": {
+  "lat": 47.996051,
+  "lon": 11.340787,
+  "n": 1,
+  "name": "Starnberg",
+  "state_code": "BY"
+ },
+ "stassfurt": {
+  "lat": 51.855488,
+  "lon": 11.583215,
+  "n": 1,
+  "name": "Staßfurt",
+  "state_code": "ST"
+ },
+ "staßfurt": {
+  "lat": 51.855488,
+  "lon": 11.583215,
+  "n": 1,
+  "name": "Staßfurt",
+  "state_code": "ST"
+ },
+ "stolberg (rhld.)": {
+  "lat": 50.776419,
+  "lon": 6.225142,
+  "n": 1,
+  "name": "Stolberg (Rhld.)",
+  "state_code": "NW"
+ },
+ "stolberg-rhld": {
+  "lat": 50.776419,
+  "lon": 6.225142,
+  "n": 1,
+  "name": "Stolberg (Rhld.)",
+  "state_code": "NW"
+ },
+ "stralsund": {
+  "lat": 54.308852,
+  "lon": 13.079109,
+  "n": 1,
+  "name": "Stralsund",
+  "state_code": "MV"
+ },
+ "straubing": {
+  "lat": 48.870387,
+  "lon": 12.582652,
+  "n": 1,
+  "name": "Straubing",
+  "state_code": "BY"
+ },
+ "strausberg": {
+  "lat": 52.583711,
+  "lon": 13.885808,
+  "n": 1,
+  "name": "Strausberg",
+  "state_code": "BB"
+ },
+ "stuttgart": {
+  "lat": 48.77532,
+  "lon": 9.170536,
+  "n": 1,
+  "name": "Stuttgart",
+  "state_code": "BW"
+ },
+ "sulzbach-rosenberg": {
+  "lat": 49.504041,
+  "lon": 11.747076,
+  "n": 1,
+  "name": "Sulzbach-Rosenberg",
+  "state_code": "BY"
+ },
+ "sundern (sauerland)": {
+  "lat": 51.326566,
+  "lon": 8.005115,
+  "n": 1,
+  "name": "Sundern (Sauerland)",
+  "state_code": "NW"
+ },
+ "sundern-sauerland": {
+  "lat": 51.326566,
+  "lon": 8.005115,
+  "n": 1,
+  "name": "Sundern (Sauerland)",
+  "state_code": "NW"
+ },
+ "tauberbischofsheim": {
+  "lat": 49.6226,
+  "lon": 9.659995,
+  "n": 1,
+  "name": "Tauberbischofsheim",
+  "state_code": "BW"
+ },
+ "taufkirchen": {
+  "lat": 48.048001,
+  "lon": 11.599125,
+  "n": 1,
+  "name": "Taufkirchen",
+  "state_code": "BY"
+ },
+ "taunusstein": {
+  "lat": 50.136408,
+  "lon": 8.155782,
+  "n": 1,
+  "name": "Taunusstein",
+  "state_code": "HE"
+ },
+ "tirschenreuth": {
+  "lat": 49.885259,
+  "lon": 12.330328,
+  "n": 1,
+  "name": "Tirschenreuth",
+  "state_code": "BY"
+ },
+ "titisee-neustadt": {
+  "lat": 47.91145,
+  "lon": 8.211948,
+  "n": 1,
+  "name": "Titisee-Neustadt",
+  "state_code": "BW"
+ },
+ "torgau": {
+  "lat": 51.561546,
+  "lon": 13.000639,
+  "n": 1,
+  "name": "Torgau",
+  "state_code": "SN"
+ },
+ "traben-trarbach": {
+  "lat": 49.94759,
+  "lon": 7.111256,
+  "n": 1,
+  "name": "Traben-Trarbach",
+  "state_code": "RP"
+ },
+ "traunreut": {
+  "lat": 47.962085,
+  "lon": 12.593189,
+  "n": 1,
+  "name": "Traunreut",
+  "state_code": "BY"
+ },
+ "traunstein": {
+  "lat": 47.869185,
+  "lon": 12.647726,
+  "n": 1,
+  "name": "Traunstein",
+  "state_code": "BY"
+ },
+ "trier": {
+  "lat": 49.755473,
+  "lon": 6.640301,
+  "n": 2,
+  "name": "Trier",
+  "state_code": "RP"
+ },
+ "troisdorf": {
+  "lat": 50.818487,
+  "lon": 7.148936,
+  "n": 1,
+  "name": "Troisdorf",
+  "state_code": "NW"
+ },
+ "trostberg": {
+  "lat": 48.024986,
+  "lon": 12.552298,
+  "n": 1,
+  "name": "Trostberg",
+  "state_code": "BY"
+ },
+ "tuebingen": {
+  "lat": 48.511094,
+  "lon": 9.062192,
+  "n": 1,
+  "name": "Tübingen",
+  "state_code": "BW"
+ },
+ "tuttlingen": {
+  "lat": 47.983504,
+  "lon": 8.816838,
+  "n": 1,
+  "name": "Tuttlingen",
+  "state_code": "BW"
+ },
+ "tübingen": {
+  "lat": 48.511094,
+  "lon": 9.062192,
+  "n": 1,
+  "name": "Tübingen",
+  "state_code": "BW"
+ },
+ "uelzen": {
+  "lat": 52.962785,
+  "lon": 10.559026,
+  "n": 1,
+  "name": "Uelzen",
+  "state_code": "NI"
+ },
+ "ulm": {
+  "lat": 48.400061,
+  "lon": 9.994535,
+  "n": 1,
+  "name": "Ulm",
+  "state_code": "BW"
+ },
+ "unna": {
+  "lat": 51.535001,
+  "lon": 7.685532,
+  "n": 1,
+  "name": "Unna",
+  "state_code": "NW"
+ },
+ "unterhaching": {
+  "lat": 48.057971,
+  "lon": 11.625272,
+  "n": 1,
+  "name": "Unterhaching",
+  "state_code": "BY"
+ },
+ "vechta": {
+  "lat": 52.726841,
+  "lon": 8.284028,
+  "n": 1,
+  "name": "Vechta",
+  "state_code": "NI"
+ },
+ "velbert": {
+  "lat": 51.3402,
+  "lon": 7.050078,
+  "n": 3,
+  "name": "Velbert",
+  "state_code": "NW"
+ },
+ "verden (aller": {
+  "lat": 52.927532,
+  "lon": 9.247816,
+  "n": 1,
+  "name": "Verden (Aller",
+  "state_code": "NI"
+ },
+ "verden-aller": {
+  "lat": 52.927532,
+  "lon": 9.247816,
+  "n": 1,
+  "name": "Verden (Aller",
+  "state_code": "NI"
+ },
+ "viernheim": {
+  "lat": 49.536842,
+  "lon": 8.569455,
+  "n": 1,
+  "name": "Viernheim",
+  "state_code": "HE"
+ },
+ "viersen": {
+  "lat": 51.25909,
+  "lon": 6.396336,
+  "n": 2,
+  "name": "Viersen",
+  "state_code": "NW"
+ },
+ "villingen-schwenningen": {
+  "lat": 48.064691,
+  "lon": 8.536412,
+  "n": 1,
+  "name": "Villingen-Schwenningen",
+  "state_code": "BW"
+ },
+ "vilsbiburg": {
+  "lat": 48.448796,
+  "lon": 12.354982,
+  "n": 1,
+  "name": "Vilsbiburg",
+  "state_code": "BY"
+ },
+ "voelklingen": {
+  "lat": 49.249494,
+  "lon": 6.855063,
+  "n": 1,
+  "name": "Völklingen",
+  "state_code": "SL"
+ },
+ "völklingen": {
+  "lat": 49.249494,
+  "lon": 6.855063,
+  "n": 1,
+  "name": "Völklingen",
+  "state_code": "SL"
+ },
+ "waiblingen": {
+  "lat": 48.8306,
+  "lon": 9.315802,
+  "n": 1,
+  "name": "Waiblingen",
+  "state_code": "BW"
+ },
+ "waldkirch": {
+  "lat": 48.093202,
+  "lon": 7.959071,
+  "n": 1,
+  "name": "Waldkirch",
+  "state_code": "BW"
+ },
+ "waldkraiburg": {
+  "lat": 48.201987,
+  "lon": 12.392551,
+  "n": 1,
+  "name": "Waldkraiburg",
+  "state_code": "BY"
+ },
+ "walsrode": {
+  "lat": 52.860614,
+  "lon": 9.595655,
+  "n": 1,
+  "name": "Walsrode",
+  "state_code": "NI"
+ },
+ "warburg": {
+  "lat": 51.487353,
+  "lon": 9.147219,
+  "n": 1,
+  "name": "Warburg",
+  "state_code": "NW"
+ },
+ "warendorf": {
+  "lat": 51.948335,
+  "lon": 7.988914,
+  "n": 1,
+  "name": "Warendorf",
+  "state_code": "NW"
+ },
+ "wasserburg a. inn": {
+  "lat": 48.054257,
+  "lon": 12.230573,
+  "n": 1,
+  "name": "Wasserburg a. Inn",
+  "state_code": "BY"
+ },
+ "wasserburg-a-inn": {
+  "lat": 48.054257,
+  "lon": 12.230573,
+  "n": 1,
+  "name": "Wasserburg a. Inn",
+  "state_code": "BY"
+ },
+ "weiden i.d.opf.": {
+  "lat": 49.677761,
+  "lon": 12.164328,
+  "n": 1,
+  "name": "Weiden i.d.OPf.",
+  "state_code": "BY"
+ },
+ "weiden-i-d-opf": {
+  "lat": 49.677761,
+  "lon": 12.164328,
+  "n": 1,
+  "name": "Weiden i.d.OPf.",
+  "state_code": "BY"
+ },
+ "werdohl": {
+  "lat": 51.257055,
+  "lon": 7.767097,
+  "n": 1,
+  "name": "Werdohl",
+  "state_code": "NW"
+ },
+ "werl": {
+  "lat": 51.551837,
+  "lon": 7.91374,
+  "n": 1,
+  "name": "Werl",
+  "state_code": "NW"
+ },
+ "wermelskirchen": {
+  "lat": 51.13908,
+  "lon": 7.216234,
+  "n": 1,
+  "name": "Wermelskirchen",
+  "state_code": "NW"
+ },
+ "werne": {
+  "lat": 51.666016,
+  "lon": 7.632839,
+  "n": 1,
+  "name": "Werne",
+  "state_code": "NW"
+ },
+ "wesel": {
+  "lat": 51.65444,
+  "lon": 6.624365,
+  "n": 2,
+  "name": "Wesel",
+  "state_code": "NW"
+ },
+ "westerstede": {
+  "lat": 53.262364,
+  "lon": 7.931455,
+  "n": 1,
+  "name": "Westerstede",
+  "state_code": "NI"
+ },
+ "wetzlar": {
+  "lat": 50.564993,
+  "lon": 8.503028,
+  "n": 2,
+  "name": "Wetzlar",
+  "state_code": "HE"
+ },
+ "wiesbaden": {
+  "lat": 50.077277,
+  "lon": 8.239419,
+  "n": 4,
+  "name": "Wiesbaden",
+  "state_code": "HE"
+ },
+ "wildeshausen": {
+  "lat": 52.894556,
+  "lon": 8.437969,
+  "n": 1,
+  "name": "Wildeshausen",
+  "state_code": "NI"
+ },
+ "wilhelmshaven": {
+  "lat": 53.522233,
+  "lon": 8.119725,
+  "n": 1,
+  "name": "Wilhelmshaven",
+  "state_code": "NI"
+ },
+ "winkelhaid": {
+  "lat": 49.387905,
+  "lon": 11.302872,
+  "n": 1,
+  "name": "Winkelhaid",
+  "state_code": "BY"
+ },
+ "wismar": {
+  "lat": 53.890626,
+  "lon": 11.457884,
+  "n": 1,
+  "name": "Wismar",
+  "state_code": "MV"
+ },
+ "witten": {
+  "lat": 51.440792,
+  "lon": 7.351241,
+  "n": 2,
+  "name": "Witten",
+  "state_code": "NW"
+ },
+ "wittlich": {
+  "lat": 49.986824,
+  "lon": 6.891116,
+  "n": 1,
+  "name": "Wittlich",
+  "state_code": "RP"
+ },
+ "wittmund": {
+  "lat": 53.574974,
+  "lon": 7.771406,
+  "n": 1,
+  "name": "Wittmund",
+  "state_code": "NI"
+ },
+ "wolfenbuettel": {
+  "lat": 52.160922,
+  "lon": 10.536186,
+  "n": 1,
+  "name": "Wolfenbüttel",
+  "state_code": "NI"
+ },
+ "wolfenbüttel": {
+  "lat": 52.160922,
+  "lon": 10.536186,
+  "n": 1,
+  "name": "Wolfenbüttel",
+  "state_code": "NI"
+ },
+ "wolfsburg": {
+  "lat": 52.426508,
+  "lon": 10.786259,
+  "n": 2,
+  "name": "Wolfsburg",
+  "state_code": "NI"
+ },
+ "worms": {
+  "lat": 49.633924,
+  "lon": 8.359896,
+  "n": 2,
+  "name": "Worms",
+  "state_code": "RP"
+ },
+ "wuerzburg": {
+  "lat": 49.7973,
+  "lon": 9.932578,
+  "n": 1,
+  "name": "Würzburg",
+  "state_code": "BY"
+ },
+ "wuppertal": {
+  "lat": 51.264737,
+  "lon": 7.178142,
+  "n": 5,
+  "name": "Wuppertal",
+  "state_code": "NW"
+ },
+ "würzburg": {
+  "lat": 49.7973,
+  "lon": 9.932578,
+  "n": 1,
+  "name": "Würzburg",
+  "state_code": "BY"
+ },
+ "zeitz": {
+  "lat": 51.050554,
+  "lon": 12.129794,
+  "n": 1,
+  "name": "Zeitz",
+  "state_code": "ST"
+ },
+ "zeven": {
+  "lat": 53.295346,
+  "lon": 9.276689,
+  "n": 1,
+  "name": "Zeven",
+  "state_code": "NI"
+ },
+ "zittau": {
+  "lat": 50.895772,
+  "lon": 14.810337,
+  "n": 1,
+  "name": "Zittau",
+  "state_code": "SN"
+ },
+ "zweibruecken": {
+  "lat": 49.247846,
+  "lon": 7.36869,
+  "n": 1,
+  "name": "Zweibrücken",
+  "state_code": "RP"
+ },
+ "zweibrücken": {
+  "lat": 49.247846,
+  "lon": 7.36869,
+  "n": 1,
+  "name": "Zweibrücken",
+  "state_code": "RP"
+ },
+ "zwickau": {
+  "lat": 50.72349,
+  "lon": 12.496811,
+  "n": 1,
+  "name": "Zwickau",
+  "state_code": "SN"
+ },
+ "öhringen": {
+  "lat": 49.201925,
+  "lon": 9.531148,
+  "n": 1,
+  "name": "Öhringen",
+  "state_code": "BW"
+ }
+}
