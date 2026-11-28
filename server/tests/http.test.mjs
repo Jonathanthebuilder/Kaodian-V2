@@ -67,10 +67,14 @@ test("GET /v1/venues/search returns contract shape (lat+lon)", async () => {
   assert.equal(j.results.length, 1);
   const r = j.results[0];
   for (const k of ["id", "name", "address", "postal_code", "state", "operator", "distance_km",
-    "official_registration_url", "provider_url", "source_url", "source_document_date", "source_retrieved_at", "date_fit"]) {
+    "official_registration_url", "provider_url", "online_registration_payment",
+    "registration_evidence_url", "payment_evidence_url", "registration_quotes",
+    "payment_quotes", "online_registration_payment_verified_at",
+    "source_url", "source_document_date", "source_retrieved_at", "date_fit"]) {
     assert.ok(k in r, k);
   }
   assert.equal(r.official_registration_url, null);
+  assert.equal(r.online_registration_payment, "unknown");
   assert.equal(r.postal_code, "10781");
   assert.equal(r.state, "BE");
   assert.ok(r.source_url.endsWith(".xlsx?__blob=publicationFile&v=13"));
@@ -143,7 +147,7 @@ test("openapi.json is OpenAPI 3.1", async () => {
   assert.match(j.openapi, /^3\.1/);
   assert.ok(j.paths["/v1/venues/search"]);
   const params = j.paths["/v1/venues/search"].get.parameters.map((p) => p.name);
-  for (const p of ["address", "postal_code", "lat", "lon", "from_date", "to_date", "max_distance_km", "limit"]) {
+  for (const p of ["address", "postal_code", "lat", "lon", "from_date", "to_date", "max_distance_km", "limit", "online_registration_payment"]) {
     assert.ok(params.includes(p), p);
   }
   assert.ok(j.paths["/v1/venues/search"].get.responses["400"]);
@@ -161,6 +165,8 @@ test("/llms.txt served at root, human readable, honest", async () => {
   assert.ok(/not BAMF|not a BAMF|kein BAMF|nicht BAMF/i.test(text) || /not.*BAMF/i.test(text));
   assert.ok(text.includes("EXAM_DATES_NOT_IN_SOURCE") || /no exam dates/i.test(text));
   assert.ok(/not.*(registration|register)/i.test(text) || /does not handle/i.test(text));
+  assert.ok(text.includes("online_registration_payment=verified"));
+  assert.ok(/unknown.*not.*(unsupported|verified)|NOT.*unsupported/i.test(text));
 });
 
 test("CORS enabled for plain HTTP clients", async () => {
@@ -206,6 +212,82 @@ test("409 ambiguous location with candidates", async () => {
   assert.ok(Array.isArray(j.candidates) && j.candidates.length === 2);
   await new Promise((r) => s.close(r));
 });
+
+test("online_registration_payment=verified filters before limit; unknown never mixes in", async () => {
+  const ALPHA_URL = "https://www.alpha-zentrum.de/pr%C3%BCfungen/einb%C3%BCrgerungstest/anmeldung/";
+  const verified = {
+    ...venue,
+    id: "ni-alpha-zentrum-e-v-37081-jonaplatz-6",
+    name_de: "Alpha-Zentrum e.V.", operator_name: "Alpha-Zentrum e.V.",
+    state_code: "NI", state_name_de: "Niedersachsen", city: "Göttingen",
+    postal_code: "37081", street_address: "Jonaplatz 6", full_address: "Jonaplatz 6, 37081 Göttingen",
+    lat: 51.5272239, lon: 9.8999625,
+    official_registration_url: ALPHA_URL, registration_url: ALPHA_URL,
+    official_registration_url_evidence: {
+      url: ALPHA_URL, quotes: ["Eine Online-Anmeldung ist jederzeit über unser Online-Formular möglich"],
+      verified_at: "2026-11-28", why_url_belongs: "Alpha-Zentrum Göttingen EBT Anmeldung page.",
+    },
+    online_registration_payment: {
+      status: "verified",
+      registration_evidence_url: ALPHA_URL, payment_evidence_url: ALPHA_URL,
+      registration_quotes: ["Eine Online-Anmeldung ist jederzeit über unser Online-Formular möglich"],
+      payment_quotes: ["Bei der Online-Anmeldung zahlen Sie Prüfungsgebühr ebenfalls online"],
+      verified_at: "2026-11-28", why_url_belongs: "Only this venue_id.",
+    },
+  };
+  const unknown = { ...venue, id: "unknown-venue", lat: 52.52, lon: 13.405 };
+  const dir = mkdtempSync(join(tmpdir(), "kaodian-filter-"));
+  mkdirSync(join(dir, "data"), { recursive: true });
+  const snap = { ...snapshot, venues: [verified, unknown], counts: { per_state: { BE: 1, NI: 1 }, total: 2 } };
+  writeFileSync(join(dir, "data", "venues.v1.json"), JSON.stringify(snap));
+  writeFileSync(join(dir, "data", "manifest.json"), JSON.stringify({ ...manifest, counts: snap.counts }));
+  const s = await startServer({
+    port: 0, host: "127.0.0.1", dataDir: dir, staticDir: null, disableNetworkGeocoding: true,
+    geocoder: { async resolvePostal() { return { lat: 51.53, lon: 9.9, display: "37081" }; } },
+  });
+  const b = `http://127.0.0.1:${s.address().port}`;
+
+  const filteredRes = await fetch(`${b}/v1/venues/search?postal_code=37081&online_registration_payment=verified&limit=1`);
+  assert.equal(filteredRes.status, 200);
+  const filtered = await filteredRes.json();
+  assert.equal(filtered.result_count, 1);
+  assert.deepEqual(filtered.results.map((r) => r.id), [verified.id]);
+  assert.equal(filtered.results[0].online_registration_payment, "verified");
+  assert.equal(filtered.results[0].registration_evidence_url, ALPHA_URL);
+  assert.equal(filtered.results[0].payment_evidence_url, ALPHA_URL);
+  assert.deepEqual(filtered.results[0].payment_quotes,
+    ["Bei der Online-Anmeldung zahlen Sie Prüfungsgebühr ebenfalls online"]);
+  assert.equal(filtered.results[0].online_registration_payment_verified_at, "2026-11-28");
+  assert.ok(filtered.warnings.includes("ONLINE_REGISTRATION_PAYMENT_FILTER_APPLIED"));
+  assert.equal(filtered.excluded.not_online_registration_payment, 1);
+
+  const unfiltered = await fetch(`${b}/v1/venues/search?postal_code=37081&limit=50`).then((r) => r.json());
+  assert.equal(unfiltered.result_count, 2);
+  assert.equal(unfiltered.results.find((r) => r.id === "unknown-venue").online_registration_payment, "unknown");
+
+  const bad = await fetch(`${b}/v1/venues/search?postal_code=37081&online_registration_payment=unknown`);
+  assert.equal(bad.status, 400);
+  await new Promise((r) => s.close(r));
+});
+
+test("online_registration_payment=verified returns 0 (not unknown rows) when nothing is verified", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "kaodian-filter-none-"));
+  mkdirSync(join(dir, "data"), { recursive: true });
+  writeFileSync(join(dir, "data", "venues.v1.json"), JSON.stringify(snapshot));
+  writeFileSync(join(dir, "data", "manifest.json"), JSON.stringify(manifest));
+  const s = await startServer({
+    port: 0, host: "127.0.0.1", dataDir: dir, staticDir: null, disableNetworkGeocoding: true,
+    geocoder: { async resolvePostal() { return { lat: 52.49, lon: 13.35, display: "10781" }; } },
+  });
+  const b = `http://127.0.0.1:${s.address().port}`;
+  const j = await fetch(`${b}/v1/venues/search?postal_code=10781&online_registration_payment=verified`).then((r) => r.json());
+  assert.deepEqual(j.results, []);
+  assert.equal(j.result_count, 0);
+  assert.equal(j.excluded.not_online_registration_payment, 1);
+  assert.ok(j.warnings.includes("NO_RESULTS"));
+  await new Promise((r) => s.close(r));
+});
+
 
 // API-level: SAME coordinates-only Nominatim response (no display_name/name/road)
 // for BOTH street addresses. Neither may be ok / verified; not same point;

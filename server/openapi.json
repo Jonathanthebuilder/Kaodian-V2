@@ -4,7 +4,7 @@
     "title": "Kaodian Einbürgerungstest Venue Search API",
     "version": "1.0.0",
     "summary": "Local HTTPS-style venue search over a versioned BAMF snapshot. Not BAMF; not a registration service.",
-    "description": "GET /v1/venues/search returns BAMF-listed Einbürgerungstest venues from one versioned official snapshot, sorted by straight-line (spherical) distance in km (approximately, 'ca.'), then id. **Not BAMF.** This service does not handle exam registration and never invents registration pages: `official_registration_url` is null unless a page has been verified as an official registration page; `provider_url` is null unless the operator's official site has been verified. The official BAMF tables contain NO exam dates, sessions, seat counts, or registration URLs. **Date filtering:** `from_date`/`to_date` (ISO 8601, must be paired, `from_date <= to_date`) are accepted for contract compatibility but NEVER filter results; every request returns `date_constraint_applied=false`, `date_fit=\"unknown\"`, and `warnings` including `EXAM_DATES_NOT_IN_SOURCE`. **Location:** exactly one of `address`, `postal_code`, or `lat`+`lon`; location restricted to Germany; invalid postal/coordinates/dates -> 400; ambiguous geocoding -> 409 with candidates; geocoding failure -> 422; snapshot unavailable -> 503. **Distance:** spherical great-circle straight-line km (not driving time), reported as approximate; venues without coordinates sort after venues with distance; with `max_distance_km`, only venues WITH coordinates are considered and venues beyond the limit are excluded (reported in `warnings`/`excluded`); distance thresholds apply only to venues with coordinates. **Provenance:** each result links the exact source XLSX (`source_url`), `source_document_date`, `source_retrieved_at`, `postal_code`, `state`, `operator`. BAMF table 'Prüfstellen' address is an institution contact address, not proof each exam happens there. **Contacts:** use phone/email in `/v1/venues/search` results and official source files; ask the institution to confirm exam registration. **Source:** Bundesamt für Migration und Flüchtlinge (BAMF); BAMF license for full re-licensing NOT verified. **Production address https://api.kaodian.94software.com NOT live; no DNS; nothing deployed.** See /llms.txt.",
+    "description": "GET /v1/venues/search returns BAMF-listed Einbürgerungstest venues from one versioned official snapshot, sorted by straight-line (spherical) distance in km (approximately, 'ca.'), then id. **Not BAMF.** This service does not handle exam registration and never invents registration pages: `official_registration_url` is null unless a page has been verified as an official registration page; `provider_url` is null unless the operator's official site has been verified for this exact venue. `online_registration_payment` is `verified` only when the same operator page was checked for BOTH online registration AND online payment (with verbatim quotes); otherwise `unknown`, which means NOT verified here and NOT unsupported. Optional `online_registration_payment=verified` filters BEFORE sorting and limit so unknown venues never mix in. The official BAMF tables contain NO exam dates, sessions, seat counts, or registration URLs. **Date filtering:** `from_date`/`to_date` (ISO 8601, must be paired, `from_date <= to_date`) are accepted for contract compatibility but NEVER filter results; every request returns `date_constraint_applied=false`, `date_fit=\"unknown\"`, and `warnings` including `EXAM_DATES_NOT_IN_SOURCE`. **Location:** exactly one of `address`, `postal_code`, or `lat`+`lon`; location restricted to Germany; invalid postal/coordinates/dates -> 400; ambiguous geocoding -> 409 with candidates; geocoding failure -> 422; snapshot unavailable -> 503. **Distance:** spherical great-circle straight-line km (not driving time), reported as approximate; venues without coordinates sort after venues with distance; with `max_distance_km`, only venues WITH coordinates are considered and venues beyond the limit are excluded (reported in `warnings`/`excluded`); distance thresholds apply only to venues with coordinates. **Provenance:** each result links the exact source XLSX (`source_url`), `source_document_date`, `source_retrieved_at`, `postal_code`, `state`, `operator`. BAMF table 'Prüfstellen' address is an institution contact address, not proof each exam happens there. **Contacts:** use phone/email in `/v1/venues/search` results and official source files; ask the institution to confirm exam registration. **Source:** Bundesamt für Migration und Flüchtlinge (BAMF); BAMF license for full re-licensing NOT verified. **Production address https://api.kaodian.94software.com NOT live; no DNS; nothing deployed.** See /llms.txt.",
     "license": {
       "name": "BAMF re-licensing not verified; review snapshot only"
     },
@@ -134,6 +134,19 @@
             },
             "description": "1-50; default 10. Invalid -> 400.",
             "example": 10
+          },
+          {
+            "name": "online_registration_payment",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "verified"
+              ]
+            },
+            "description": "Optional. `verified` returns ONLY venues whose operator page was verified to support online registration AND online payment. Filtering happens BEFORE distance sorting and `limit`; `unknown` venues never mix into the result. Any other value -> 400. `unknown` status does NOT mean unsupported.",
+            "example": "verified"
           }
         ],
         "responses": {
@@ -364,6 +377,12 @@
           "distance_km",
           "official_registration_url",
           "provider_url",
+          "online_registration_payment",
+          "registration_evidence_url",
+          "payment_evidence_url",
+          "registration_quotes",
+          "payment_quotes",
+          "online_registration_payment_verified_at",
           "source_url",
           "source_document_date",
           "source_retrieved_at",
@@ -416,7 +435,68 @@
               "string",
               "null"
             ],
-            "description": "Operator official site; null unless verified."
+            "description": "Operator institution website; null unless that exact URL has verified evidence. A provider URL is NOT an online-registration or payment claim."
+          },
+          "provider_url_verified_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "Date the provider URL was verified for this venue; null when no provider URL evidence."
+          },
+          "online_registration_payment": {
+            "type": "string",
+            "enum": [
+              "verified",
+              "unknown"
+            ],
+            "description": "`verified` ONLY when the operator's page was checked for BOTH online registration and online payment for this exact venue_id. `unknown` means not verified here — NOT unsupported and NOT a negative claim."
+          },
+          "registration_evidence_url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri",
+            "description": "Page where the exam-specific online-registration statement was verified; null when status is unknown."
+          },
+          "payment_evidence_url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri",
+            "description": "Page where the online-payment statement was verified; null when status is unknown."
+          },
+          "registration_quotes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Verbatim exam-registration quote(s) from the evidence page; empty when unknown."
+          },
+          "payment_quotes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Verbatim online-payment quote(s) from the evidence page; empty when unknown."
+          },
+          "online_registration_payment_verified_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "Verification date for the online registration+payment claim; null when unknown."
+          },
+          "online_registration_payment_why_url_belongs": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Why the evidence URL belongs to this exact venue (explicit venue_id match); null when unknown."
           },
           "source_url": {
             "type": "string",
@@ -467,6 +547,12 @@
               "distance_km": null,
               "official_registration_url": null,
               "provider_url": null,
+              "online_registration_payment": "unknown",
+              "registration_evidence_url": null,
+              "payment_evidence_url": null,
+              "registration_quotes": [],
+              "payment_quotes": [],
+              "online_registration_payment_verified_at": null,
               "source_url": "https://www.bamf.de/SharedDocs/Anlagen/DE/Integration/Einbuergerung/Pruefstellen-BE.xlsx?__blob=publicationFile&v=13",
               "source_document_date": "2026-09-11",
               "source_retrieved_at": "2026-11-28",

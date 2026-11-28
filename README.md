@@ -40,6 +40,7 @@ npm run preview
 - `public/data/manifest.json`（data_version + sha256 + 16 源 + 许可状态）
 - `public/data/diff-report.json`（增删改、逐州、缺字段、重复地址、异常邮编）
 - `public/data/geocode-manual-queue.json` + `data/geocode/` + `public/data/geocode/`（派生坐标缓存；OSM Nominatim 1 req/s + 署名；失败留空进人工队列，不改 BAMF 原址）
+- `data/venue-evidence.json`（**按精确 `venue_id`** 保存的人工核验证据：来源 URL、原话、核验日期、网址归属说明；没有网址为 `null`。在线报名且在线缴费只允许 `verified`/`unknown`，`unknown` 不是“不支持”）
 - `data/raw/bamf-2026-11-28/` 原始官方 XLSX + `sources.json`（仅评审）
 
 ```bash
@@ -52,9 +53,18 @@ python3 scripts/update_data.py --retrieved-at 2026-11-28 --offline-dir data/raw/
 
 **原子化 + 失败保留旧版**：任一下载失败、HTTP 非 200、非 XLSX、不可读工作簿、标题州名不符、**表头变化**、重复源行、异常行、少州、计数与基线不符（需 `--approve-counts`）、源日期回退 → **命令非零退出，不更新已有快照，不刷新 `retrieved_at`/`data_date`**。地理编码失败不让命令失败（坐标留空进人工队列）。取得许可前只支持人工触发，不做定时抓取。
 
+### 已核验证据（2026-11-28 增量）
+
+详见 [docs/venue-evidence-2026-11-28.md](docs/venue-evidence-2026-11-28.md)。只收录已打开原页核对过的证据，按精确 `venue_id` 挂载，不按名称/前缀扩散：
+
+- 3 条 `provider_url`（机构网址，**不是**在线缴费）：Ansbach VHS、MV Volkshochschulverband、NW SPUTNIK。
+- 1 条 `online_registration_payment=verified`：`ni-alpha-zentrum-e-v-37081-jonaplatz-6`（Alpha-Zentrum Göttingen，报名原话 + 缴费原话均保存）。
+- 其余考点 `provider_url=null`、状态 `unknown`（页面显示“待核实”，**不写成不支持**）。
+- 若标 `verified` 却缺少考试专用报名原话或缴费原话、证据引用不存在的 `venue_id`、或用通配符 id，**构建直接失败**；原子发布保证旧快照不被改成半新。
+
 ## Agent 接口（slice 3）
 
-见 `public/llms.txt`（`/llms.txt`）。`GET /v1/venues/search`：`address` / `postal_code` / `lat`+`lon` 三选一；`from_date`+`to_date` 成对可选；`max_distance_km`；`limit`(1–50,默认10)。日期**不过滤**：`date_constraint_applied=false`、`date_fit=unknown`、`warnings` 含 `EXAM_DATES_NOT_IN_SOURCE`。`official_registration_url` 仅在确认为官方报名页时填，否则 `null`；`provider_url` 可空。`distance_km` 球面直线 km（“约”，非行车），无坐标排后，设最远距离时排除无坐标与超限并说明。400/409/422/503。OpenAPI 3.1 `server/openapi.json`。
+见 `public/llms.txt`（`/llms.txt`）。`GET /v1/venues/search`：`address` / `postal_code` / `lat`+`lon` 三选一；`from_date`+`to_date` 成对可选；`max_distance_km`；`limit`(1–50,默认10)；`online_registration_payment=verified`（在排序和 limit 之前过滤，只留已核验可在线报名并在线缴费；其他值 400；`unknown` 不混入）。日期**不过滤**：`date_constraint_applied=false`、`date_fit=unknown`、`warnings` 含 `EXAM_DATES_NOT_IN_SOURCE`。`official_registration_url` 仅在确认为官方报名页时填，否则 `null`；`provider_url` 仅在精确网址有核验证据时填。结果带 `online_registration_payment` 状态、报名/缴费证据 URL、原话与核验日期。`distance_km` 球面直线 km（“约”，非行车），无坐标排后，设最远距离时排除无坐标与超限并说明。400/409/422/503。OpenAPI 3.1 `server/openapi.json`。
 
 ## 测试
 

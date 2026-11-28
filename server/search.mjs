@@ -118,6 +118,19 @@ export function parseSearchParams(searchParams) {
     params.max_distance_km = null;
   }
 
+  // optional: only venues verified to support BOTH online registration AND online payment
+  const online = get("online_registration_payment");
+  if (online != null) {
+    const v = online.trim();
+    if (v === "") return err(400, "INVALID_ONLINE_REGISTRATION_PAYMENT", "online_registration_payment must be 'verified'");
+    if (v !== "verified") {
+      return err(400, "INVALID_ONLINE_REGISTRATION_PAYMENT", "online_registration_payment only accepts 'verified'; unknown is never treated as verified");
+    }
+    params.online_registration_payment = "verified";
+  } else {
+    params.online_registration_payment = null;
+  }
+
   const limitS = get("limit");
   if (limitS != null && limitS.trim() !== "") {
     if (!/^\d+$/.test(limitS.trim())) return err(400, "INVALID_LIMIT", "limit must be an integer 1-50");
@@ -153,11 +166,20 @@ export async function resolveLocation(loc, geocoder) {
   return { ok: true, point: { lat: r.lat, lon: r.lon }, display: r.display ?? null, resolved: r };
 }
 
+function onlineStatus(v) {
+  const s = v?.online_registration_payment;
+  if (typeof s === "string") return s;
+  return s?.status === "verified" ? "verified" : "unknown";
+}
+
 function venueToResult(v, queryPoint) {
   let distance = null;
   if (queryPoint && v.lat != null && v.lon != null) {
     distance = roundKm(haversineKm(queryPoint.lat, queryPoint.lon, v.lat, v.lon));
   }
+  const online = v.online_registration_payment && typeof v.online_registration_payment === "object"
+    ? v.online_registration_payment
+    : {};
   return {
     id: v.id,
     name: v.name_de,
@@ -166,8 +188,16 @@ function venueToResult(v, queryPoint) {
     state: v.state_code,
     operator: v.operator_name ?? v.name_de,
     distance_km: distance,
-    official_registration_url: v.registration_url ?? null,
+    official_registration_url: v.official_registration_url ?? v.registration_url ?? null,
     provider_url: v.provider_url ?? null,
+    provider_url_verified_at: v.provider_url_evidence?.verified_at ?? null,
+    online_registration_payment: onlineStatus(v),
+    registration_evidence_url: online.registration_evidence_url ?? null,
+    payment_evidence_url: online.payment_evidence_url ?? null,
+    registration_quotes: Array.isArray(online.registration_quotes) ? online.registration_quotes : [],
+    payment_quotes: Array.isArray(online.payment_quotes) ? online.payment_quotes : [],
+    online_registration_payment_verified_at: online.verified_at ?? null,
+    online_registration_payment_why_url_belongs: online.why_url_belongs ?? null,
     source_url: v.source_file_url,
     source_document_date: v.source_document_date ?? null,
     source_retrieved_at: v.retrieved_at ?? v.source_retrieved_at ?? null,
@@ -177,13 +207,14 @@ function venueToResult(v, queryPoint) {
 
 /**
  * Core search. Pure.
- * opts: {queryPoint, limit, maxDistanceKm, fromDate, toDate}
+ * opts: {queryPoint, limit, maxDistanceKm, fromDate, toDate, onlineRegistrationPayment}
  */
 export function searchVenues(venues, opts = {}) {
   const queryPoint = opts.queryPoint ?? null;
   const limit = opts.limit ?? DEFAULT_LIMIT;
   const maxDistanceKm = opts.maxDistanceKm ?? null;
   const hasDateRange = Boolean(opts.fromDate && opts.toDate);
+  const onlyVerifiedOnline = opts.onlineRegistrationPayment === "verified";
 
   const scored = venues.map((v) => {
     const hasCoords = v.lat != null && v.lon != null;
@@ -192,11 +223,19 @@ export function searchVenues(venues, opts = {}) {
     return { v, hasCoords, distance };
   });
 
-  const excluded = { no_coordinates: 0, beyond_max_distance: 0 };
+  const excluded = { no_coordinates: 0, beyond_max_distance: 0, not_online_registration_payment: 0 };
 
   let filtered = scored;
-  if (maxDistanceKm != null) {
+  // filter BEFORE sorting and limit; unknown never mixes into a verified-only result
+  if (onlyVerifiedOnline) {
     filtered = scored.filter((s) => {
+      if (onlineStatus(s.v) === "verified") return true;
+      excluded.not_online_registration_payment++;
+      return false;
+    });
+  }
+  if (maxDistanceKm != null) {
+    filtered = filtered.filter((s) => {
       if (!s.hasCoords || s.distance == null) { excluded.no_coordinates++; return false; }
       if (s.distance > maxDistanceKm) { excluded.beyond_max_distance++; return false; }
       return true;
@@ -217,6 +256,7 @@ export function searchVenues(venues, opts = {}) {
   const warnings = [WARNING_EXAM_DATES]; // BAMF tables never contain exam dates
   // truthful: no exam dates anywhere; date request never filters
   if (hasDateRange) { /* already in warnings */ }
+  if (onlyVerifiedOnline) warnings.push("ONLINE_REGISTRATION_PAYMENT_FILTER_APPLIED");
   if (results.length === 0) warnings.push("NO_RESULTS");
   if (maxDistanceKm != null) {
     if (excluded.no_coordinates > 0) warnings.push(`VENUES_WITHOUT_COORDINATES_EXCLUDED_BY_MAX_DISTANCE:${excluded.no_coordinates}`);

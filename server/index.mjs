@@ -102,6 +102,7 @@ export async function startServer(opts = {}) {
       maxDistanceKm: p.max_distance_km,
       fromDate: p.from_date,
       toDate: p.to_date,
+      onlineRegistrationPayment: p.online_registration_payment,
     });
 
     return json(res, 200, {
@@ -114,6 +115,7 @@ export async function startServer(opts = {}) {
         kind: p.kind, resolved_point: loc.point, display: loc.display ?? null,
         max_distance_km: p.max_distance_km, limit: p.limit,
         from_date: p.from_date, to_date: p.to_date,
+        online_registration_payment: p.online_registration_payment,
       },
       // honesty: dates are accepted but never applied (no exam dates in source)
       exam_dates_in_source: false,
@@ -123,7 +125,7 @@ export async function startServer(opts = {}) {
       results: out.results,
       source: loaded.snap.source ?? null,
       geocode_attribution: OSM_ATTRIBUTION,
-      notice: "This service is not BAMF and does not handle exam registration. official_registration_url is null unless a page is verified as an official BAMF registration page.",
+      notice: "This service is not BAMF and does not handle exam registration. provider_url is null unless the operator's official site has been verified. official_registration_url is null unless a page is verified as an official registration page. online_registration_payment is 'verified' only for venue_ids with verified exam-registration AND online-payment quotes; otherwise 'unknown' (NOT unsupported).",
     });
   }
 

@@ -98,6 +98,87 @@ test("official_registration_url only when confirmed; never invented; null otherw
   assert.equal(results[0].source_retrieved_at, "2026-11-28");
 });
 
+// ------------------------- verified online registration + payment -------------------------
+
+const ALPHA_ID = "ni-alpha-zentrum-e-v-37081-jonaplatz-6";
+const ALPHA_QUOTE_REG = "Eine Online-Anmeldung ist jederzeit über unser Online-Formular möglich";
+const ALPHA_QUOTE_PAY = "Bei der Online-Anmeldung zahlen Sie Prüfungsgebühr ebenfalls online";
+const ALPHA_URL = "https://www.alpha-zentrum.de/pr%C3%BCfungen/einb%C3%BCrgerungstest/anmeldung/";
+
+function verifiedVenue(over = {}) {
+  return venue({
+    id: ALPHA_ID, name_de: "Alpha-Zentrum e.V.", operator_name: "Alpha-Zentrum e.V.",
+    state_code: "NI", city: "Göttingen", postal_code: "37081",
+    street_address: "Jonaplatz 6", full_address: "Jonaplatz 6, 37081 Göttingen",
+    lat: 51.5272239, lon: 9.8999625,
+    official_registration_url: ALPHA_URL,
+    registration_url: ALPHA_URL,
+    official_registration_url_evidence: {
+      url: ALPHA_URL, quotes: [ALPHA_QUOTE_REG, ALPHA_QUOTE_PAY], verified_at: "2026-11-28",
+      why_url_belongs: "Alpha-Zentrum Göttingen EBT Anmeldung page.",
+    },
+    online_registration_payment: {
+      status: "verified",
+      registration_evidence_url: ALPHA_URL, payment_evidence_url: ALPHA_URL,
+      registration_quotes: [ALPHA_QUOTE_REG], payment_quotes: [ALPHA_QUOTE_PAY],
+      verified_at: "2026-11-28", why_url_belongs: "Only this venue_id.",
+    },
+    ...over,
+  });
+}
+
+test("filter online_registration_payment=verified keeps only verified, before sort+limit", () => {
+  const unknownNear = venue({ id: "zz-unknown-near", lat: 52.52, lon: 13.405 });
+  const verifiedFar = verifiedVenue({ lat: 48.1, lon: 11.5 });
+  const verifiedNear = verifiedVenue({ id: "aa-verified-near", lat: 52.6, lon: 13.5 });
+  const out = searchVenues([unknownNear, verifiedFar, verifiedNear], {
+    queryPoint: BERLIN, limit: 1, onlineRegistrationPayment: "verified",
+  });
+  assert.deepEqual(out.results.map((r) => r.id), ["aa-verified-near"]);
+  assert.equal(out.results.length, 1, "limit applies AFTER the verified filter");
+  assert.equal(out.excluded.not_online_registration_payment, 1, "unknown excluded");
+  assert.ok(out.warnings.includes("ONLINE_REGISTRATION_PAYMENT_FILTER_APPLIED"));
+});
+
+test("filtered results carry status, evidence URLs, verbatim quotes and verification date", () => {
+  const { results } = searchVenues([verifiedVenue()], {
+    queryPoint: BERLIN, limit: 10, onlineRegistrationPayment: "verified",
+  });
+  const r = results[0];
+  assert.equal(r.online_registration_payment, "verified");
+  assert.equal(r.official_registration_url, ALPHA_URL);
+  assert.equal(r.registration_evidence_url, ALPHA_URL);
+  assert.equal(r.payment_evidence_url, ALPHA_URL);
+  assert.deepEqual(r.registration_quotes, [ALPHA_QUOTE_REG]);
+  assert.deepEqual(r.payment_quotes, [ALPHA_QUOTE_PAY]);
+  assert.equal(r.online_registration_payment_verified_at, "2026-11-28");
+});
+
+test("unfiltered unknown is reported unknown, never as unsupported, and not mixed into verified", () => {
+  const unknown = venue({ id: "unknown-1" });
+  const all = searchVenues([unknown, verifiedVenue()], { queryPoint: BERLIN, limit: 10 });
+  assert.equal(all.results.length, 2);
+  assert.equal(all.results.find((r) => r.id === "unknown-1").online_registration_payment, "unknown");
+  assert.equal(all.results.find((r) => r.id === "unknown-1").official_registration_url, null);
+  const verifiedOnly = searchVenues([unknown, verifiedVenue()], {
+    queryPoint: BERLIN, limit: 10, onlineRegistrationPayment: "verified",
+  });
+  assert.deepEqual(verifiedOnly.results.map((r) => r.id), [ALPHA_ID]);
+});
+
+test("online_registration_payment parameter only accepts 'verified'; empty/unknown -> 400", () => {
+  const base = "postal_code=10781&";
+  assert.equal(parseSearchParams(new URLSearchParams(base)).params.online_registration_payment, null);
+  const ok = parseSearchParams(new URLSearchParams(base + "online_registration_payment=verified"));
+  assert.ok(ok.ok);
+  assert.equal(ok.params.online_registration_payment, "verified");
+  for (const bad of ["", "unknown", "yes", "true", "Verified"]) {
+    const r = parseSearchParams(new URLSearchParams(base + `online_registration_payment=${bad}`));
+    assert.ok(!r.ok, bad);
+    assert.equal(r.status, 400);
+  }
+});
+
 // ------------------------- parameter validation -------------------------
 
 test("exactly one location required: address | postal_code | lat+lon", () => {

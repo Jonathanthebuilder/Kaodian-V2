@@ -35,6 +35,7 @@ Optional:
   **NOT applied.** No exam dates in source -> `date_constraint_applied=false`, `date_fit="unknown"`, `warnings` includes `EXAM_DATES_NOT_IN_SOURCE`. Results are NOT filtered by date. Do not claim exam dates match.
 - `max_distance_km` — positive number; default unlimited. Only venues WITH coordinates considered; excludes no-coordinate + beyond-limit venues (reasons in `warnings` + `excluded`).
 - `limit` — integer 1-50; default 10.
+- `online_registration_payment=verified` — optional; returns ONLY venues whose operator page was verified for BOTH online registration AND online payment. Applied BEFORE distance sorting and `limit`; `unknown` venues never mix in. Any other value -> 400. `unknown` does NOT mean unsupported.
 
 Errors: `400` invalid postal/coordinates/dates/limit/location-combination; `409` ambiguous location + `candidates`; `422` geocoding failed; `503` snapshot unavailable / version mismatch. `200` with `results: []` + `NO_RESULTS` when nothing matches.
 
@@ -42,11 +43,16 @@ Errors: `400` invalid postal/coordinates/dates/limit/location-combination; `409`
 
 Top: `data_version`, `retrieved_at`, `date_constraint_applied` (=false), `ranking_basis`="straight_line_distance_km", `warnings`, `exam_dates_in_source` (=false), `query`, `excluded`, `total_considered`, `result_count`, `results`, `source`, `geocode_attribution`, `notice`.
 
-Each result: `id`, `name`, `address`, `postal_code`, `state`, `operator`, `distance_km`, `official_registration_url`, `provider_url`, `source_url`, `source_document_date`, `source_retrieved_at`, `date_fit`="unknown".
+Each result: `id`, `name`, `address`, `postal_code`, `state`, `operator`, `distance_km`, `official_registration_url`, `provider_url`, `provider_url_verified_at`, `online_registration_payment`, `registration_evidence_url`, `payment_evidence_url`, `registration_quotes`, `payment_quotes`, `online_registration_payment_verified_at`, `online_registration_payment_why_url_belongs`, `source_url`, `source_document_date`, `source_retrieved_at`, `date_fit`="unknown".
 
 - `distance_km`: approximate spherical STRAIGHT-LINE km (not driving time); null when no verified coordinates; no-coordinate venues sorted last; distance sorting applied only to venues with coordinates.
-- `official_registration_url`: null unless verified as an official registration page. Never a normal website or BAMF source page. **When null, fall back to `provider_url` (if verified) + BAMF `source_url` + phone/email; tell the user to confirm registration with the institution.**
-- `provider_url`: null unless verified operator site.
+- `provider_url`: institution official website; null unless that exact URL was verified for that exact venue_id. A provider URL is NOT a claim of online registration or payment.
+- `official_registration_url`: null unless verified as an official exam registration page. Never a normal website or BAMF source page. **When null, fall back to `provider_url` (if verified) + BAMF `source_url` + phone/email; tell the user to confirm registration with the institution.**
+- `online_registration_payment`: only `"verified"` or `"unknown"`. `"verified"` means the operator's page was checked and states BOTH online registration AND online payment **for that explicit venue_id**; the claim never spreads by name or prefix. `"unknown"` means not verified here — **NOT unsupported** and NOT a negative claim. Display it as "待核实"/pending, never as "not supported".
+- `registration_evidence_url` / `payment_evidence_url`: verified evidence pages; null when unknown.
+- `registration_quotes` / `payment_quotes`: verbatim page quotes; empty when unknown.
+- `online_registration_payment_verified_at`: verification date (YYYY-MM-DD); null when unknown.
+- `online_registration_payment_why_url_belongs`: why the evidence URL belongs to this exact venue; null when unknown.
 - Contacts: phone/email in results + official source files; "请向机构确认报名方式" / confirm exam registration with the institution.
 
 ## Local run (nothing deployed)

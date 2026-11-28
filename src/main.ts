@@ -4,11 +4,24 @@ import { STATE_NAMES_ZH, BAMF_ORDER } from "./state-names";
 
 // ------------------------- types -------------------------
 
+interface LinkEvidence {
+  url: string; quotes: string[]; verified_at: string; why_url_belongs: string;
+}
+interface OnlineRegistrationPayment {
+  status: "verified" | "unknown";
+  registration_evidence_url: string | null; payment_evidence_url: string | null;
+  registration_quotes: string[]; payment_quotes: string[]; verified_at: string | null;
+  why_url_belongs: string | null;
+}
 interface Venue {
   id: string; name_de: string; operator_name: string; state_code: string; state_name_de: string;
   district: string | null; city: string; postal_code: string | null; street_address: string; full_address: string;
   phone: string | null; email: string | null; lat: number | null; lon: number | null; geocode_status: string;
   registration_url: string | null; provider_url: string | null;
+  official_registration_url?: string | null;
+  provider_url_evidence?: LinkEvidence | null;
+  official_registration_url_evidence?: LinkEvidence | null;
+  online_registration_payment?: OnlineRegistrationPayment | null;
   source_page_url: string; source_file_url: string; source_sheet: string; source_row: number;
   source_document_date: string; retrieved_at: string; source_sha256: string; review_flag: string | null;
 }
@@ -80,6 +93,7 @@ const state = {
   pointVia: "",
   maxDistanceKm: null as number | null,
   stateFilter: "",
+  onlyOnlineVerified: false,
   sortMode: "distance" as SortMode,
   candidates: [] as Candidate[],
   notice: null as null | { kind: string; message: string },
@@ -124,10 +138,16 @@ function renderHeader(): HTMLElement {
 }
 
 
+function onlineStatus(v: Venue): "verified" | "unknown" {
+  return v.online_registration_payment?.status === "verified" ? "verified" : "unknown";
+}
+function isOnlineVerified(v: Venue): boolean { return onlineStatus(v) === "verified"; }
+
 function currentResultCount(): number {
   if (!snapshot) return 0;
   let list = snapshot.venues.slice();
   if (state.stateFilter) list = list.filter((v) => v.state_code === state.stateFilter);
+  if (state.onlyOnlineVerified) list = list.filter(isOnlineVerified);
   let withDist = sortVenues(list, state.point, state.sortMode);
   if (state.maxDistanceKm != null) {
     const km = state.maxDistanceKm;
@@ -162,6 +182,22 @@ function renderSearchForm(): HTMLElement {
   row.appendChild(submit); row.appendChild(locate);
 
   form.appendChild(label); form.appendChild(row); form.appendChild(help);
+
+  // verified online-registration-and-payment filter (always visible, not hidden in "advanced")
+  const filterRow = el("div", { className: "filter-row" });
+  const verifyLabel = el("label", { className: "check-field", htmlFor: "only-online-verified" });
+  const verifyInput = el("input", {
+    id: "only-online-verified", type: "checkbox", checked: state.onlyOnlineVerified,
+  }) as HTMLInputElement;
+  verifyInput.addEventListener("change", () => {
+    state.onlyOnlineVerified = verifyInput.checked;
+    render();
+  });
+  verifyLabel.appendChild(verifyInput);
+  verifyLabel.appendChild(document.createTextNode("仅看已核验可在线报名并在线缴费"));
+  filterRow.appendChild(verifyLabel);
+  form.appendChild(filterRow);
+
   form.addEventListener("submit", (e) => { e.preventDefault(); void onSearch(state.query); });
 
   // advanced filters
@@ -251,6 +287,7 @@ function renderResults(): HTMLElement {
 
   let list = snapshot.venues.slice();
   if (state.stateFilter) list = list.filter((v) => v.state_code === state.stateFilter);
+  if (state.onlyOnlineVerified) list = list.filter(isOnlineVerified);
   let withDist = sortVenues(list, state.point, state.sortMode);
 
   let excludedNoCoord = 0, excludedBeyond = 0;
@@ -270,6 +307,7 @@ function renderResults(): HTMLElement {
     state.pointDisplay ? `位置：${state.pointDisplay}` : "未定位到坐标（按名称排序，距离待核实）",
     state.stateFilter ? `州：${STATE_NAMES_ZH[state.stateFilter]}` : "全部 16 州",
     state.maxDistanceKm != null ? `最远约 ${state.maxDistanceKm} km` : "距离不限",
+    state.onlyOnlineVerified ? "仅已核验可在线报名并在线缴费" : "不限报名缴费状态",
   ];
   meta.textContent = `${scopeParts.join(" · ")} — 共 ${withDist.length} 个考点`;
   wrap.appendChild(meta);
@@ -298,7 +336,7 @@ function renderResults(): HTMLElement {
       b.addEventListener("click", () => { state.maxDistanceKm = null; render(); }); actions.appendChild(b);
     }
     const clear = el("button", { type: "button", className: "btn" }, ["清除条件"]);
-    clear.addEventListener("click", () => { state.maxDistanceKm = null; state.stateFilter = ""; state.point = null; state.pointDisplay = ""; render(); }); actions.appendChild(clear);
+    clear.addEventListener("click", () => { state.maxDistanceKm = null; state.stateFilter = ""; state.onlyOnlineVerified = false; state.point = null; state.pointDisplay = ""; render(); }); actions.appendChild(clear);
     box.appendChild(actions); wrap.appendChild(box);
     return wrap;
   }
@@ -347,10 +385,48 @@ function renderVenue(v: Venue & { distanceKm: number | null }): HTMLElement {
   const copy = el("button", { type: "button", className: "btn" }, ["复制联系信息"]);
   copy.addEventListener("click", () => void copyContact(v, copy));
   actions.appendChild(copy);
-  // NO fake 报名 link. Only verified official registration would show; here null.
+  // official institution site ONLY when the URL itself has verified evidence
+  if (v.provider_url && v.provider_url_evidence?.url === v.provider_url) {
+    actions.appendChild(el("a", { className: "btn", href: v.provider_url, target: "_blank", rel: "noopener" }, ["机构官网"]));
+  }
+  // verified registration page link only when online registration AND payment is verified
+  const online = onlineStatus(v);
+  const regUrl = v.official_registration_url ?? v.registration_url ?? null;
+  if (online === "verified" && regUrl) {
+    actions.appendChild(el("a", { className: "btn primary", href: regUrl, target: "_blank", rel: "noopener" }, ["已核验的报名页（可在线缴费）"]));
+  }
+  // NO fake 报名 link for unverified venues; fall back to BAMF source + contacts.
   actions.appendChild(el("a", { className: "btn", href: v.source_file_url, target: "_blank", rel: "noopener" }, ["BAMF 官方文件"]));
   actions.appendChild(el("a", { className: "btn", href: v.source_page_url, target: "_blank", rel: "noopener" }, ["BAMF 州页面"]));
   card.appendChild(actions);
+
+  // online registration + payment status: verified / pending (unknown is NOT unsupported)
+  const statusP = el("p", { className: online === "verified" ? "online-status verified" : "online-status" }, [
+    "在线报名及缴费：",
+    el("strong", {}, [online === "verified" ? "已核验" : "待核实"]),
+  ]);
+  if (online === "verified" && regUrl) {
+    statusP.appendChild(document.createTextNode(" · "));
+    statusP.appendChild(el("a", { href: regUrl, target: "_blank", rel: "noopener" }, ["已核验的报名页"]));
+  }
+  card.appendChild(statusP);
+
+  // transparent evidence: exact quotes, date, and why the URL belongs to this venue
+  const ev = v.online_registration_payment;
+  const evParts: HTMLElement[] = [];
+  if (online === "verified" && ev) {
+    if (ev.verified_at) evParts.push(el("p", { className: "field-help" }, [`核验日期：${ev.verified_at}`]));
+    for (const q of ev.registration_quotes ?? []) evParts.push(el("blockquote", { className: "evidence-quote" }, [q]));
+    for (const q of ev.payment_quotes ?? []) evParts.push(el("blockquote", { className: "evidence-quote" }, [q]));
+    if (ev.why_url_belongs) evParts.push(el("p", { className: "field-help" }, [ev.why_url_belongs]));
+  } else if (v.provider_url_evidence) {
+    evParts.push(el("p", { className: "field-help" }, [`机构官网核验日期：${v.provider_url_evidence.verified_at}（仅网址，不代表可在线报名或缴费）`]));
+  }
+  if (evParts.length) {
+    const details = el("details", { className: "evidence" }, [el("summary", {}, ["核对依据"])]);
+    for (const p of evParts) details.appendChild(p);
+    card.appendChild(details);
+  }
 
   const src = el("p", { className: "source-line" }, [
     `来源：BAMF ${v.source_sheet} 第 ${v.source_row} 行 · 文件日期 ${v.source_document_date} · 检索 ${v.retrieved_at}`,
