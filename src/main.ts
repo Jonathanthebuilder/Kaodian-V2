@@ -1,375 +1,480 @@
 import "./style.css";
+import { resolveQuery, sortVenues, OSM_ATTRIBUTION, type GeoCaches, type Candidate, type LatLon } from "./geocode";
+import { STATE_NAMES_ZH, BAMF_ORDER } from "./state-names";
 
-type Venue = {
-  name: string;
-  region: string;
-  address: string;
-  phone: string;
-  email: string;
-};
+// ------------------------- types -------------------------
 
-type StateData = {
-  id: string;
-  nameZh: string;
-  nameDe: string;
-  listedCount: number;
-  venues: Venue[];
-};
-
-let allStates: StateData[] = [];
-let selectedId: string | null = null;
-let searchQuery = "";
-let regionFilter = "";
-
-function normalize(s: string): string {
-  return s.toLowerCase().trim();
+interface Venue {
+  id: string; name_de: string; operator_name: string; state_code: string; state_name_de: string;
+  district: string | null; city: string; postal_code: string | null; street_address: string; full_address: string;
+  phone: string | null; email: string | null; lat: number | null; lon: number | null; geocode_status: string;
+  registration_url: string | null; provider_url: string | null;
+  source_page_url: string; source_file_url: string; source_sheet: string; source_row: number;
+  source_document_date: string; retrieved_at: string; source_sha256: string; review_flag: string | null;
 }
-
-function matchesSearch(v: Venue, q: string): boolean {
-  if (!q) return true;
-  const n = normalize(q);
-  return (
-    normalize(v.name).includes(n) ||
-    normalize(v.address).includes(n) ||
-    normalize(v.region).includes(n) ||
-    normalize(v.phone).includes(n) ||
-    (v.email && normalize(v.email).includes(n))
-  );
+interface Manifest {
+  data_version: string; retrieved_at: string; data_date: string; counts: { per_state: Record<string, number>; total: number };
+  source?: any; geocode_attribution?: string; exam_dates_note?: string; license_status?: string;
 }
+interface Snapshot { data_version: string; retrieved_at: string; venues: Venue[]; source?: any }
 
-function getFilteredVenues(state: StateData): Venue[] {
-  let list = state.venues;
-  if (regionFilter) {
-    list = list.filter((v) => v.region === regionFilter);
-  }
-  if (searchQuery) {
-    list = list.filter((v) => matchesSearch(v, searchQuery));
-  }
-  return list;
-}
+// ------------------------- DOM helpers -------------------------
 
-function uniqueRegions(state: StateData): string[] {
-  const set = new Set(state.venues.map((v) => v.region).filter(Boolean));
-  return [...set].sort((a, b) => a.localeCompare(b, "de"));
-}
-
-async function loadData(): Promise<void> {
-  const res = await fetch(`${import.meta.env.BASE_URL}data/venues.json`);
-  if (!res.ok) throw new Error("无法加载考点数据");
-  allStates = (await res.json()) as StateData[];
-}
-
-function stateFromHash(): string | null {
-  const h = window.location.hash.replace(/^#/, "").trim();
-  if (!h) return null;
-  return allStates.some((s) => s.id === h) ? h : null;
-}
-
-function setHash(id: string | null): void {
-  if (!id) {
-    history.pushState(null, "", window.location.pathname + window.location.search);
-  } else {
-    history.pushState(null, "", `#${id}`);
-  }
-}
-
-async function copyText(label: string, text: string, btn: HTMLButtonElement): Promise<void> {
-  if (!text) return;
-  try {
-    await navigator.clipboard.writeText(text);
-    const prev = btn.textContent;
-    btn.textContent = "已复制";
-    btn.classList.add("copied");
-    setTimeout(() => {
-      btn.textContent = prev;
-      btn.classList.remove("copied");
-    }, 1600);
-  } catch {
-    window.prompt(`${label}（请手动复制）`, text);
-  }
-}
-
-function el<K extends keyof HTMLElementTagNameMap>(
-  tag: K,
-  props?: Partial<HTMLElementTagNameMap[K]> & { className?: string },
-  children?: (Node | string)[]
-): HTMLElementTagNameMap[K] {
+function el<K extends keyof HTMLElementTagNameMap>(tag: K, props?: Record<string, any>, children?: (Node | string | null | false | undefined)[]): HTMLElementTagNameMap[K] {
   const node = document.createElement(tag);
-  if (props) {
-    Object.assign(node, props);
-    if ("className" in props && props.className) node.className = props.className as string;
+  if (props) for (const [k, v] of Object.entries(props)) {
+    if (v == null) continue;
+    if (k === "className") node.className = v;
+    else if (k.startsWith("aria-") || k === "role") node.setAttribute(k, String(v));
+    else (node as any)[k] = v;
   }
-  if (children) {
-    for (const c of children) {
-      if (typeof c === "string") node.appendChild(document.createTextNode(c));
-      else node.appendChild(c);
-    }
-  }
+  for (const c of children ?? []) { if (c == null || c === false) continue; node.appendChild(typeof c === "string" ? document.createTextNode(c) : c); }
   return node;
 }
+function clear(node: HTMLElement) { node.replaceChildren(); }
+
+// ------------------------- data -------------------------
+
+const BASE = import.meta.env.BASE_URL;
+let snapshot: Snapshot | null = null;
+let manifest: Manifest | null = null;
+let caches: GeoCaches = { postal: {}, city: {} };
+let loadError: string | null = null;
+
+async function fetchJson(url: string): Promise<any> {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json();
+}
+
+async function loadAll(): Promise<void> {
+  loadError = null;
+  try {
+    const [snap, man, postal, city] = await Promise.all([
+      fetchJson(`${BASE}data/venues.v1.json`),
+      fetchJson(`${BASE}data/manifest.json`),
+      fetchJson(`${BASE}data/geocode/postal-centroids.json`).catch(() => ({})),
+      fetchJson(`${BASE}data/geocode/city-centroids.json`).catch(() => ({})),
+    ]);
+    if (snap.data_version !== man.data_version) throw new Error("快照版本不一致");
+    snapshot = snap; manifest = man; caches = { postal, city };
+  } catch (e) {
+    loadError = e instanceof Error ? e.message : "加载失败";
+    throw e;
+  }
+}
+
+// ------------------------- app state -------------------------
+
+type SortMode = "distance" | "name";
+const state = {
+  query: "",
+  point: null as LatLon | null,
+  pointDisplay: "",
+  pointVia: "",
+  maxDistanceKm: null as number | null,
+  stateFilter: "",
+  sortMode: "distance" as SortMode,
+  candidates: [] as Candidate[],
+  notice: null as null | { kind: string; message: string },
+  geolocating: false,
+  searched: false,
+  showResults: false,
+  loadingData: true,
+};
+
+// ------------------------- rendering -------------------------
 
 function render(): void {
   const root = document.getElementById("app");
   if (!root) return;
+  clear(root);
 
-  root.replaceChildren();
+  root.appendChild(renderHeader());
 
+  if (state.loadingData) {
+    root.appendChild(statusBox("loading", "正在加载官方考点快照…"));
+  } else if (loadError && !snapshot) {
+    root.appendChild(renderLoadFailure());
+  } else {
+    root.appendChild(renderSearchForm());
+    root.appendChild(renderNotice());
+    root.appendChild(renderResults());
+    if (!state.searched && !state.query) root.appendChild(renderStateDirectory());
+  }
+
+  root.appendChild(renderFooter());
+}
+
+function renderHeader(): HTMLElement {
   const hero = el("header", { className: "hero" }, [
     el("h1", {}, ["德国入籍考点通"]),
-    el("p", { className: "sub" }, ["Einbürgerungstest 笔试考点 · 按联邦州查询"]),
-    el("span", { className: "sub-de" }, [
-      "Leben in Deutschland — Prüfungszentren nach Bundesland",
-    ]),
-    el(
-      "p",
-      { className: "lead" },
-      [
-        "选择您居住的联邦州，即可查看本州可进行入籍考试报名的机构（多为 VHS 等）。支持按地区与关键词筛选，并可一键复制地址与联系方式。",
-      ]
-    ),
-  ]);
-
-  const sectionTitle = el("div", { className: "section-title" }, [
-    el("h2", {}, ["选择联邦州"]),
-    el("span", { className: "hint" }, ["共 16 个联邦州 · 数据来自原站整理"]),
-  ]);
-
-  const grid = el("div", {
-    className: "state-grid",
-    role: "group",
-    ariaLabel: "德国十六个联邦州，点击选择",
-  } as Partial<HTMLDivElement>);
-  for (const s of allStates) {
-    const card = el("button", {
-      className: `state-card${selectedId === s.id ? " selected" : ""}`,
-      type: "button",
-      ariaPressed: selectedId === s.id ? "true" : "false",
-    });
-    card.appendChild(el("span", { className: "flag-bar" }));
-    card.appendChild(el("span", { className: "zh" }, [s.nameZh]));
-    card.appendChild(el("span", { className: "de" }, [s.nameDe]));
-    card.appendChild(
-      el("div", { className: "count" }, [
-        "本州考点 ",
-        el("strong", {}, [String(s.venues.length)]),
-        " 个",
-      ])
-    );
-    card.addEventListener("click", () => {
-      selectedId = s.id;
-      searchQuery = "";
-      regionFilter = "";
-      setHash(s.id);
-      render();
-      document.getElementById("panel-anchor")?.scrollIntoView({ behavior: "smooth", block: "start" });
-    });
-    grid.appendChild(card);
-  }
-
-  const frag: (HTMLElement | string)[] = [hero, sectionTitle, grid];
-
-  const state = selectedId ? allStates.find((x) => x.id === selectedId) : null;
-
-  if (state) {
-    const panel = el("section", { className: "panel", id: "panel-anchor" });
-    const head = el("div", { className: "panel-head" });
-    head.appendChild(
-      el("div", {}, [
-        el("h3", {}, [`${state.nameZh} · ${state.nameDe}`]),
-        el("p", { className: "panel-meta" }, [
-          `共 ${state.venues.length} 个机构 · 可按县/市区域与关键词缩小范围`,
-        ]),
-      ])
-    );
-    head.appendChild(
-      el(
-        "button",
-        { className: "btn", type: "button" },
-        ["清除选择"]
-      )
-    ).addEventListener("click", () => {
-      selectedId = null;
-      searchQuery = "";
-      regionFilter = "";
-      setHash(null);
-      render();
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    });
-
-    panel.appendChild(head);
-
-    const toolbar = el("div", { className: "toolbar" });
-
-    const searchWrap = el("div", { className: "search-wrap" });
-    searchWrap.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 18a7 7 0 100-14 7 7 0 000 14z"/></svg>`;
-    const searchInput = el("input", {
-      type: "search",
-      placeholder: "搜索机构名称、城市、地址、电话…",
-      value: searchQuery,
-      autocomplete: "off",
-    }) as HTMLInputElement;
-    searchInput.addEventListener("input", () => {
-      searchQuery = searchInput.value;
-      renderResultsOnly();
-    });
-    searchWrap.appendChild(searchInput);
-    toolbar.appendChild(searchWrap);
-
-    const regions = uniqueRegions(state);
-    const sel = el("select", { className: "region-select" }) as HTMLSelectElement;
-    sel.appendChild(el("option", { value: "" }, ["全部区域 / Alle Kreise"]));
-    for (const r of regions) {
-      sel.appendChild(el("option", { value: r }, [r]));
-    }
-    sel.value = regionFilter;
-    sel.addEventListener("change", () => {
-      regionFilter = sel.value;
-      renderResultsOnly();
-    });
-    toolbar.appendChild(sel);
-
-    panel.appendChild(toolbar);
-
-    const resultsMeta = el("p", {
-      className: "results-meta",
-      id: "results-meta",
-    });
-    const venueGrid = el("div", {
-      className: "venue-grid",
-      id: "venue-grid",
-    });
-
-    panel.appendChild(resultsMeta);
-    panel.appendChild(venueGrid);
-
-    frag.push(panel);
-
-    function renderResultsOnly(): void {
-      const filtered = getFilteredVenues(state);
-      const meta = document.getElementById("results-meta");
-      const vg = document.getElementById("venue-grid");
-      if (!meta || !vg) return;
-      meta.textContent = `显示 ${filtered.length} / ${state.venues.length} 个考点`;
-      vg.replaceChildren();
-      if (filtered.length === 0) {
-        vg.appendChild(
-          el("div", { className: "empty" }, [
-            "没有符合筛选条件的考点，请尝试更改关键词或区域。",
-          ])
-        );
-        return;
-      }
-      for (const v of filtered) {
-        vg.appendChild(venueCard(v));
-      }
-    }
-
-    function venueCard(v: Venue): HTMLElement {
-      const card = el("article", { className: "venue-card" });
-      if (v.region) {
-        card.appendChild(el("span", { className: "region-tag" }, [v.region]));
-      }
-      card.appendChild(el("h4", {}, [v.name]));
-      const dl = el("dl");
-      dl.appendChild(el("dt", {}, ["地址"]));
-      dl.appendChild(el("dd", {}, [v.address || "—"]));
-      dl.appendChild(el("dt", {}, ["电话"]));
-      dl.appendChild(el("dd", {}, [v.phone || "—"]));
-      dl.appendChild(el("dt", {}, ["邮箱"]));
-      const emailDd = el("dd");
-      if (v.email) {
-        const a = el("a", { href: `mailto:${v.email}` }, [v.email]);
-        emailDd.appendChild(a);
-      } else {
-        emailDd.appendChild(document.createTextNode("—"));
-      }
-      dl.appendChild(emailDd);
-      card.appendChild(dl);
-
-      const actions = el("div", { className: "actions" });
-      const copyAddr = el("button", { className: "btn", type: "button" }, ["复制地址"]) as HTMLButtonElement;
-      copyAddr.addEventListener("click", () => copyText("地址", v.address, copyAddr));
-      const copyAll = el("button", { className: "btn primary", type: "button" }, [
-        "复制全部联系信息",
-      ]) as HTMLButtonElement;
-      copyAll.addEventListener("click", () => {
-        const block = [
-          v.name,
-          v.address,
-          v.phone ? `Tel: ${v.phone}` : "",
-          v.email ? `E-Mail: ${v.email}` : "",
-        ]
-          .filter(Boolean)
-          .join("\n");
-        copyText("联系信息", block, copyAll);
-      });
-      actions.appendChild(copyAddr);
-      actions.appendChild(copyAll);
-      card.appendChild(actions);
-      return card;
-    }
-
-    renderResultsOnly();
-  }
-
-  const footer = el("footer", { className: "site-footer" }, [
-    "信息仅供参考，考试安排与报名资格以各机构及外管局最新规定为准。",
-    el("br"),
-    "Daten ohne Gewähr — bitte verbindliche Auskünfte bei der jeweiligen Stelle einholen.",
-    el("br"),
-    el("span", { className: "skip-top" }, [
-      el(
-        "a",
-        { href: "#", id: "to-top" },
-        ["返回顶部"]
-      ),
+    el("p", { className: "sub" }, ["Einbürgerungstest 笔试考点 · 输入城市、邮编或地址"]),
+    el("p", { className: "lead" }, [
+      "按官方 BAMF 名单找最近的考点。只给出机构官方联系方式，不假造报名链接；报名请向机构确认。",
     ]),
   ]);
-
-  const topLink = footer.querySelector("#to-top");
-  topLink?.addEventListener("click", (e) => {
-    e.preventDefault();
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  });
-
-  for (const n of frag) {
-    if (typeof n === "string") root.appendChild(document.createTextNode(n));
-    else root.appendChild(n);
-  }
-  root.appendChild(footer);
-
-  window.onhashchange = () => {
-    const hid = stateFromHash();
-    if (hid !== selectedId) {
-      selectedId = hid;
-      searchQuery = "";
-      regionFilter = "";
-      render();
-    }
-  };
+  return hero;
 }
+
+
+function currentResultCount(): number {
+  if (!snapshot) return 0;
+  let list = snapshot.venues.slice();
+  if (state.stateFilter) list = list.filter((v) => v.state_code === state.stateFilter);
+  let withDist = sortVenues(list, state.point, state.sortMode);
+  if (state.maxDistanceKm != null) {
+    const km = state.maxDistanceKm;
+    withDist = withDist.filter((v) => v.distanceKm != null && v.distanceKm <= km);
+  }
+  return withDist.length;
+}
+function singleResultNow(): boolean { return state.showResults && state.searched && currentResultCount() === 1; }
+
+function renderSearchForm(): HTMLElement {
+  const wrap = el("section", { className: "search-panel", "aria-label": "查找考点" });
+  const form = el("form", { id: "search-form", className: "search-form", role: "search" });
+
+  const label = el("label", { htmlFor: "location-input", className: "field-label" }, ["城市、邮编或地址"]);
+  const input = el("input", {
+    id: "location-input", type: "search", name: "location", value: state.query,
+    placeholder: "例如 Berlin / 10781 / Barbarossaplatz 5, 10781 Berlin",
+    autocomplete: "street-address", "aria-describedby": "location-help", enterKeyHint: "search",
+  }) as HTMLInputElement;
+  input.addEventListener("input", () => { state.query = input.value; });
+
+  const help = el("p", { id: "location-help", className: "field-help" }, [
+    "德国城市名、5 位邮编（含前导零）或完整地址。", OSM_ATTRIBUTION,
+  ]);
+
+  const row = el("div", { className: "search-row" }, [input]);
+  const submit = el("button", { type: "submit", className: "btn primary" }, ["查找考点"]);
+  const locate = el("button", { type: "button", className: "btn", id: "locate-btn", disabled: state.geolocating }, [
+    state.geolocating ? "定位中…" : "使用我的位置",
+  ]) as HTMLButtonElement;
+  locate.addEventListener("click", () => void onLocate());
+  row.appendChild(submit); row.appendChild(locate);
+
+  form.appendChild(label); form.appendChild(row); form.appendChild(help);
+  form.addEventListener("submit", (e) => { e.preventDefault(); void onSearch(state.query); });
+
+  // advanced filters
+  const adv = el("details", { className: "advanced" }, [el("summary", {}, ["高级筛选（最远距离 / 州 / 排序）"])]);
+  const advGrid = el("div", { className: "advanced-grid" });
+
+  const distWrap = el("div", { className: "field" });
+  distWrap.appendChild(el("label", { htmlFor: "max-distance" }, ["最远距离（公里，约）"]));
+  const dist = el("input", { id: "max-distance", type: "number", min: "0", step: "1", inputMode: "numeric", placeholder: "不限", value: state.maxDistanceKm ?? "" }) as HTMLInputElement;
+  dist.addEventListener("change", () => {
+    const v = dist.value.trim();
+    state.maxDistanceKm = v === "" ? null : Math.max(0, Number(v) || 0);
+    render();
+  });
+  distWrap.appendChild(dist); advGrid.appendChild(distWrap);
+
+  const stateWrap = el("div", { className: "field" });
+  stateWrap.appendChild(el("label", { htmlFor: "state-filter" }, ["联邦州（高级）"]));
+  const sel = el("select", { id: "state-filter" }) as HTMLSelectElement;
+  sel.appendChild(el("option", { value: "" }, ["全部 16 州"]));
+  for (const c of BAMF_ORDER) sel.appendChild(el("option", { value: c }, [`${STATE_NAMES_ZH[c]} · ${c}`]));
+  sel.value = state.stateFilter;
+  sel.addEventListener("change", () => { state.stateFilter = sel.value; render(); });
+  stateWrap.appendChild(sel); advGrid.appendChild(stateWrap);
+
+  const sortWrap = el("div", { className: "field" });
+  sortWrap.appendChild(el("label", { htmlFor: "sort-mode" }, ["排序"]));
+  const sortSel = el("select", { id: "sort-mode" }) as HTMLSelectElement;
+  sortSel.appendChild(el("option", { value: "distance" }, ["按直线距离（默认）"]));
+  sortSel.appendChild(el("option", { value: "name" }, ["按名称"]));
+  sortSel.value = state.sortMode;
+  sortSel.addEventListener("change", () => { state.sortMode = sortSel.value as SortMode; render(); });
+  sortWrap.appendChild(sortSel);
+  if (!singleResultNow()) advGrid.appendChild(sortWrap); // single result: no extra sorting controls
+
+  adv.appendChild(advGrid); wrap.appendChild(form); wrap.appendChild(adv);
+
+  // exam-date honesty (we do NOT offer "按近期考试" sorting)
+  wrap.appendChild(el("p", { className: "field-help date-note", role: "note" }, [
+    "官方 BAMF 名单没有考试日期/场次，无法按近期考试排序或筛选；请向机构确认具体考试安排。",
+  ]));
+  return wrap;
+}
+
+function statusBox(kind: string, message: string): HTMLElement {
+  return el("div", { className: `notice notice-${kind}`, role: kind === "error" ? "alert" : "status", "aria-live": "polite" }, [message]);
+}
+
+function renderLoadFailure(): HTMLElement {
+  const box = el("div", { className: "notice notice-error", role: "alert" });
+  box.appendChild(el("p", {}, ["考点数据加载失败。", el("strong", {}, [loadError ?? ""])]));
+  const snapDate = manifest?.retrieved_at ?? snapshot?.retrieved_at;
+  if (snapDate) box.appendChild(el("p", { className: "field-help" }, [`已有快照日期：${snapDate}（未更新，不冒充最新数据）`]));
+  const retry = el("button", { type: "button", className: "btn primary" }, ["重试"]);
+  retry.addEventListener("click", () => void bootstrap());
+  box.appendChild(retry);
+  box.appendChild(el("p", { className: "field-help" }, ["也可以直接访问 BAMF 官方入口：", el("a", { href: BAMF_ENTRY, target: "_blank", rel: "noopener" }, ["BAMF 入籍说明"])]));
+  return box;
+}
+
+const BAMF_ENTRY = "https://www.bamf.de/DE/Themen/Integration/ZugewanderteTeilnehmende/Einbuergerung/einbuergerung-node.html";
+
+function renderNotice(): HTMLElement {
+  const wrap = el("div", { id: "notice-region", "aria-live": "polite" });
+  // candidates (ambiguous address)
+  if (state.candidates.length) {
+    const box = el("div", { className: "notice notice-warn", role: "status" }, [el("p", {}, ["地址不够明确，请选择一个候选位置："])]);
+    const list = el("ul", { className: "candidate-list" });
+    for (const c of state.candidates) {
+      const li = el("li");
+      const b = el("button", { type: "button", className: "btn" }, [c.display + (c.state_code ? ` (${c.state_code})` : "")]);
+      b.addEventListener("click", () => { void onPickCandidate(c); });
+      li.appendChild(b); list.appendChild(li);
+    }
+    box.appendChild(list);
+    const retry = el("button", { type: "button", className: "btn", onclick: () => { state.candidates = []; render(); } }, ["重新输入"]);
+    box.appendChild(retry); wrap.appendChild(box);
+  }
+  if (state.notice) wrap.appendChild(statusBox(state.notice.kind, state.notice.message));
+  return wrap;
+}
+
+function renderResults(): HTMLElement {
+  const wrap = el("section", { className: "results", id: "results", "aria-label": "考点结果" });
+  if (!snapshot) return wrap;
+  if (!state.searched || !state.showResults) return wrap; // initial / not-found / ambiguous handled elsewhere
+
+  let list = snapshot.venues.slice();
+  if (state.stateFilter) list = list.filter((v) => v.state_code === state.stateFilter);
+  let withDist = sortVenues(list, state.point, state.sortMode);
+
+  let excludedNoCoord = 0, excludedBeyond = 0;
+  if (state.maxDistanceKm != null) {
+    const km = state.maxDistanceKm;
+    const filtered = withDist.filter((v) => {
+      if (v.distanceKm == null) { excludedNoCoord++; return false; }
+      if (v.distanceKm > km) { excludedBeyond++; return false; }
+      return true;
+    });
+    withDist = filtered;
+  }
+
+  // status bar: provenance + counts (screen-reader readable)
+  const meta = el("p", { className: "results-meta", role: "status", "aria-live": "polite" });
+  const scopeParts = [
+    state.pointDisplay ? `位置：${state.pointDisplay}` : "未定位到坐标（按名称排序，距离待核实）",
+    state.stateFilter ? `州：${STATE_NAMES_ZH[state.stateFilter]}` : "全部 16 州",
+    state.maxDistanceKm != null ? `最远约 ${state.maxDistanceKm} km` : "距离不限",
+  ];
+  meta.textContent = `${scopeParts.join(" · ")} — 共 ${withDist.length} 个考点`;
+  wrap.appendChild(meta);
+
+  if (state.maxDistanceKm != null && (excludedNoCoord || excludedBeyond)) {
+    wrap.appendChild(el("p", { className: "field-help" }, [
+      `已排除：${excludedBeyond} 个超过最远距离，${excludedNoCoord} 个无坐标无法计算距离（设最远距离时不混入）。`,
+    ]));
+  }
+
+  // provenance snapshot stamp (signature element)
+  if (manifest) {
+    const stamp = el("p", { className: "provenance-stamp" }, [
+      el("span", { className: "stamp-dot", "aria-hidden": "true" }),
+      `官方快照 ${manifest.data_version} · 检索 ${manifest.retrieved_at} · 来源 BAMF`,
+    ]);
+    wrap.appendChild(stamp);
+  }
+
+  if (withDist.length === 0) {
+    const box = el("div", { className: "notice notice-warn empty-state", role: "status" });
+    box.appendChild(el("p", {}, [`没有符合条件的考点。当前范围：${scopeParts.join(" · ")}。`]));
+    const actions = el("div", { className: "actions" });
+    if (state.maxDistanceKm != null) {
+      const b = el("button", { type: "button", className: "btn" }, ["扩大距离 / 去掉最远距离"]);
+      b.addEventListener("click", () => { state.maxDistanceKm = null; render(); }); actions.appendChild(b);
+    }
+    const clear = el("button", { type: "button", className: "btn" }, ["清除条件"]);
+    clear.addEventListener("click", () => { state.maxDistanceKm = null; state.stateFilter = ""; state.point = null; state.pointDisplay = ""; render(); }); actions.appendChild(clear);
+    box.appendChild(actions); wrap.appendChild(box);
+    return wrap;
+  }
+
+  // single result: full display, no extra sorting controls
+  const single = withDist.length === 1;
+  if (single) wrap.appendChild(el("p", { className: "field-help" }, ["只有一个符合条件的考点。"]));
+
+  const grid = el("div", { className: single ? "venue-grid single" : "venue-grid" });
+  for (const v of withDist) grid.appendChild(renderVenue(v));
+  wrap.appendChild(grid);
+  return wrap;
+}
+
+function renderVenue(v: Venue & { distanceKm: number | null }): HTMLElement {
+  const card = el("article", { className: "venue-card" });
+  const head = el("div", { className: "venue-head" });
+  head.appendChild(el("span", { className: "region-tag" }, [`${STATE_NAMES_ZH[v.state_code] ?? v.state_code} · ${v.state_code}`]));
+  // distance chip
+  const dist = v.distanceKm == null
+    ? el("span", { className: "dist dist-unknown" }, ["距离待核实"])
+    : el("span", { className: "dist" }, [`约 ${formatKm(v.distanceKm)} km`, el("span", { className: "dist-note" }, ["直线"])]);
+  head.appendChild(dist);
+  card.appendChild(head);
+
+  card.appendChild(el("h3", {}, [v.name_de]));
+
+  const dl = el("dl");
+  addRow(dl, "地址", v.full_address || "—");
+  if (v.district) addRow(dl, "区/县", v.district);
+  addRow(dl, "州", `${STATE_NAMES_ZH[v.state_code] ?? v.state_code} (${v.state_name_de})`);
+  // phone
+  const phoneDd = el("dd");
+  if (v.phone) phoneDd.appendChild(el("a", { href: `tel:${v.phone.replace(/[^\d+]/g, "")}` }, [v.phone]));
+  else phoneDd.appendChild(document.createTextNode("原表未提供"));
+  dl.appendChild(el("dt", {}, ["电话"])); dl.appendChild(phoneDd);
+  // email
+  const emailDd = el("dd");
+  if (v.email) emailDd.appendChild(el("a", { href: `mailto:${v.email}` }, [v.email]));
+  else emailDd.appendChild(document.createTextNode("原表未提供"));
+  dl.appendChild(el("dt", {}, ["邮箱"])); dl.appendChild(emailDd);
+  card.appendChild(dl);
+
+  // official contact + provenance
+  const actions = el("div", { className: "actions" });
+  const copy = el("button", { type: "button", className: "btn" }, ["复制联系信息"]);
+  copy.addEventListener("click", () => void copyContact(v, copy));
+  actions.appendChild(copy);
+  // NO fake 报名 link. Only verified official registration would show; here null.
+  actions.appendChild(el("a", { className: "btn", href: v.source_file_url, target: "_blank", rel: "noopener" }, ["BAMF 官方文件"]));
+  actions.appendChild(el("a", { className: "btn", href: v.source_page_url, target: "_blank", rel: "noopener" }, ["BAMF 州页面"]));
+  card.appendChild(actions);
+
+  const src = el("p", { className: "source-line" }, [
+    `来源：BAMF ${v.source_sheet} 第 ${v.source_row} 行 · 文件日期 ${v.source_document_date} · 检索 ${v.retrieved_at}`,
+  ]);
+  card.appendChild(src);
+  card.appendChild(el("p", { className: "field-help" }, ["请向机构确认报名方式。本站不收报名资料、不接支付。"]));
+  if (v.review_flag) card.appendChild(el("p", { className: "field-help review" }, [`人工核查提示：${v.review_flag}`]));
+  if (v.distanceKm == null) card.appendChild(el("p", { className: "field-help" }, ["距离待核实：该考点没有经核实的坐标。"]));
+  return card;
+}
+
+function addRow(dl: HTMLElement, dt: string, dd: string) { dl.appendChild(el("dt", {}, [dt])); dl.appendChild(el("dd", {}, [dd])); }
+function formatKm(km: number): string { return km < 1 ? km.toFixed(2) : km.toFixed(1); }
+
+async function copyContact(v: Venue, btn: HTMLButtonElement): Promise<void> {
+  const block = [v.name_de, v.full_address, v.phone ? `Tel: ${v.phone}` : "", v.email ? `E-Mail: ${v.email}` : "", `BAMF: ${v.source_file_url}`].filter(Boolean).join("\n");
+  try { await navigator.clipboard.writeText(block); const t = btn.textContent; btn.textContent = "已复制"; setTimeout(() => { btn.textContent = t; }, 1500); }
+  catch { window.prompt("请手动复制", block); }
+}
+
+function renderStateDirectory(): HTMLElement {
+  const wrap = el("section", { className: "state-directory", "aria-label": "可选州目录" });
+  wrap.appendChild(el("h2", {}, ["或先选择联邦州（16 州官方目录）"]));
+  wrap.appendChild(el("p", { className: "field-help" }, ["未输入时可直接按州浏览；输入城市/邮编/地址或定位后按直线距离排序。"]));
+  const grid = el("div", { className: "state-grid", role: "group", "aria-label": "德国十六个联邦州" });
+  for (const c of BAMF_ORDER) {
+    const count = manifest?.counts?.per_state?.[c];
+    const b = el("button", { type: "button", className: "state-card" }, [
+      el("span", { className: "zh" }, [STATE_NAMES_ZH[c] ?? c]),
+      el("span", { className: "de" }, [c]),
+      count != null ? el("span", { className: "count" }, [`官方名单 ${count} 个`]) : null,
+    ]);
+    b.addEventListener("click", () => { state.stateFilter = c; state.searched = true; state.showResults = true; render(); });
+    grid.appendChild(b);
+  }
+  wrap.appendChild(grid);
+  return wrap;
+}
+
+function renderFooter(): HTMLElement {
+  const f = el("footer", { className: "site-footer" });
+  f.appendChild(el("p", {}, [
+    "信息来自 BAMF 官方公开名单；本站不是 BAMF，不办理报名，不保证考试场次或资格；报名以各机构及外管局最新规定为准。",
+  ]));
+  f.appendChild(el("p", {}, [
+    "考点坐标为派生数据（OpenStreetMap Nominatim，© OpenStreetMap contributors，ODbL 1.0），距离为“约”直线距离，非行车时间。",
+  ]));
+  f.appendChild(el("p", {}, [
+    "官方入口：", el("a", { href: BAMF_ENTRY, target: "_blank", rel: "noopener" }, ["BAMF 入籍说明 / Downloads"]), " · ",
+    el("a", { href: `${BASE}llms.txt` }, ["/llms.txt（机器可读说明）"]),
+  ]));
+  return f;
+}
+
+// ------------------------- actions -------------------------
+
+async function onSearch(query: string): Promise<void> {
+  if (!snapshot) return;
+  const trimmed = query.trim();
+  state.query = query;
+  state.candidates = []; state.notice = null;
+
+  if (!trimmed) {
+    // empty input state (not a search)
+    state.notice = { kind: "warn", message: "请输入城市、5 位邮编或地址，或使用“使用我的位置”。" };
+    state.searched = false; state.showResults = false; render(); return;
+  }
+
+  const res = await resolveQuery(trimmed, { caches, venues: snapshot.venues as any, allowNetwork: navigator.onLine !== false });
+  state.searched = true;
+  switch (res.kind) {
+    case "empty":
+      state.notice = { kind: "warn", message: "请输入城市、5 位邮编或地址。" }; state.showResults = false; break;
+    case "ambiguous":
+      // multiple candidates: ask user to pick; don't guess
+      state.candidates = res.candidates; state.notice = null; state.showResults = false; break;
+    case "not_found":
+      // address not found: distinct from no-match-after-filters; prompt re-entry
+      state.point = null; state.pointDisplay = "";
+      state.notice = { kind: "error", message: res.message + "（可重新输入，或从候选中选择；也可改用“使用我的位置”。）" };
+      state.showResults = false; break;
+    case "ok":
+      state.point = res.point; state.pointDisplay = res.display; state.pointVia = res.via;
+      state.showResults = true;
+      if (!res.point) state.notice = { kind: "warn", message: "该位置无法获得坐标，将按名称排序，距离待核实。" };
+      break;
+  }
+  render();
+}
+
+async function onPickCandidate(c: Candidate): Promise<void> {
+  state.candidates = []; state.notice = null;
+  state.point = { lat: c.lat, lon: c.lon }; state.pointDisplay = c.display; state.pointVia = "address";
+  state.searched = true; state.showResults = true; render();
+}
+
+async function onLocate(): Promise<void> {
+  if (!navigator.geolocation) {
+    state.notice = { kind: "error", message: "此浏览器不支持定位；请手动输入城市、邮编或地址。" }; render(); return;
+  }
+  state.geolocating = true; state.notice = null; render();
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      state.geolocating = false;
+      state.point = { lat: pos.coords.latitude, lon: pos.coords.longitude };
+      state.pointDisplay = "我的位置（浏览器定位）"; state.pointVia = "geolocation";
+      state.searched = true; state.showResults = true; state.notice = null; render();
+    },
+    (err) => {
+      state.geolocating = false;
+      const msg =
+        err.code === err.PERMISSION_DENIED ? "定位被拒绝。请允许定位权限，或手动输入城市、邮编或地址。" :
+        err.code === err.TIMEOUT ? "定位超时。请重试，或手动输入城市、邮编或地址。" :
+        "定位不可用。请手动输入城市、邮编或地址。";
+      state.notice = { kind: "error", message: msg }; render(); // manual input still available
+    },
+    { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 }
+  );
+}
+
+// ------------------------- bootstrap -------------------------
 
 async function bootstrap(): Promise<void> {
-  window.addEventListener("keydown", (e) => {
-    if (e.key !== "Escape" || !selectedId) return;
-    selectedId = null;
-    searchQuery = "";
-    regionFilter = "";
-    setHash(null);
-    render();
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  });
-
+  state.loadingData = true; render();
   try {
-    await loadData();
-    selectedId = stateFromHash();
-    render();
-  } catch (e) {
-    const root = document.getElementById("app");
-    if (root) {
-      root.textContent = e instanceof Error ? e.message : "加载失败";
-    }
+    await loadAll();
+    state.loadingData = false; render();
+  } catch {
+    state.loadingData = false; render();
   }
 }
 
-bootstrap();
+void bootstrap();

@@ -1,5 +1,5 @@
 :root {
-  --bg: #f4f2ed;
+  --bg: #f5f6f8;
   --bg-card: #ffffff;
   --ink: #141820;
   --muted: #5c6370;
@@ -415,4 +415,68 @@ select.region-select:focus {
   html {
     scroll-behavior: auto;
   }
+}
+
+/* ---- slice 2: search-first layout ---- */
+.search-panel { margin: 0.5rem 0 1rem; }
+.search-form { display: grid; gap: 0.55rem; }
+.field-label { font-weight: 600; font-size: 1rem; }
+.search-row { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+.search-row input {
+  flex: 1 1 260px; min-width: 0;
+  padding: 0.85rem 1rem; font: inherit; font-size: 1.05rem;
+  border: 2px solid var(--border); border-radius: 12px; background: #fff;
+}
+.search-row input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.search-row .btn { padding: 0.85rem 1.1rem; font-size: 0.95rem; }
+.field-help { font-size: 0.82rem; color: var(--muted); margin: 0.15rem 0 0; }
+.date-note { margin-top: 0.6rem; padding: 0.55rem 0.75rem; border: 1px solid var(--gold); background: rgba(198,160,53,0.08); border-radius: 8px; }
+
+.advanced { margin-top: 0.75rem; border: 1px solid var(--border); border-radius: 10px; padding: 0.55rem 0.85rem; background: var(--bg-card); }
+.advanced summary { cursor: pointer; font-size: 0.9rem; color: var(--muted); }
+.advanced-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.75rem; margin-top: 0.75rem; }
+.field { display: grid; gap: 0.3rem; }
+.field label { font-size: 0.85rem; color: var(--muted); }
+.field input, .field select { padding: 0.55rem 0.7rem; font: inherit; border: 1px solid var(--border); border-radius: 8px; background: #faf9f7; }
+
+.notice { border-radius: 10px; padding: 0.85rem 1rem; margin: 0.85rem 0; font-size: 0.95rem; border: 1px solid var(--border); background: var(--bg-card); }
+.notice p { margin: 0.35rem 0; }
+.notice-loading { color: var(--muted); }
+.notice-error { border-color: var(--accent); background: var(--accent-soft); }
+.notice-warn { border-color: var(--gold); background: rgba(198,160,53,0.08); }
+.candidate-list { list-style: none; padding: 0; margin: 0.5rem 0; display: grid; gap: 0.4rem; }
+.candidate-list .btn { width: 100%; text-align: left; padding: 0.55rem 0.75rem; }
+.empty-state .actions { margin-top: 0.75rem; }
+
+.results-meta { font-size: 0.9rem; color: var(--muted); margin: 0.85rem 0 0.5rem; }
+/* signature element: official snapshot provenance stamp */
+.provenance-stamp {
+  display: inline-flex; align-items: center; gap: 0.45rem;
+  font-size: 0.78rem; color: var(--muted);
+  border: 1px dashed var(--border); border-radius: 999px;
+  padding: 0.3rem 0.75rem; margin: 0.25rem 0 0.85rem; background: var(--bg-card);
+  font-variant-numeric: tabular-nums;
+}
+.stamp-dot { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: #2d7a4d; flex: none; }
+
+.venue-card { padding: 1rem 1rem 0.9rem; }
+.venue-card h3 { margin: 0.4rem 0 0.5rem; font-size: 1.05rem; line-height: 1.35; }
+.venue-head { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+.dist { font-size: 0.85rem; font-weight: 600; color: var(--accent); background: var(--accent-soft); padding: 0.25rem 0.55rem; border-radius: 8px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.dist-note { font-weight: 400; color: var(--muted); margin-left: 0.3rem; }
+.dist-unknown { color: var(--muted); background: rgba(92,99,112,0.1); }
+.source-line { font-size: 0.75rem; color: var(--muted); margin: 0.6rem 0 0.3rem; word-break: break-all; }
+.review { border: 1px solid var(--gold); border-radius: 8px; padding: 0.5rem 0.65rem; background: rgba(198,160,53,0.06); }
+.venue-grid.single { grid-template-columns: 1fr; }
+.venue-grid.single .venue-card { border-color: var(--accent); }
+
+.state-directory { margin-top: 2rem; }
+.state-directory h2 { font-size: 1.1rem; }
+
+/* mobile-first touch targets */
+.btn { min-height: 2.25rem; }
+@media (max-width: 520px) {
+  .search-row .btn { flex: 1 1 100%; }
+  .venue-grid { grid-template-columns: 1fr !important; }
+  .dist { white-space: normal; }
 }
