@@ -1,0 +1,75 @@
+{
+  "schema_version": "v1",
+  "verified_at": "2026-11-28",
+  "note": "Hand-verified evidence for individual BAMF rows. Keys are exact venue_id values from the snapshot; nothing is matched by name or prefix, so an entry never spreads to another venue. Quotes are verbatim page text. provider_url is an institution website only, NOT an online-registration/payment claim. online_registration_payment.status is only 'verified' or 'unknown'; 'verified' requires an exam-specific registration quote AND an online-payment quote on https pages.",
+  "venues": {
+    "by-vhs-des-landkreises-ansbach-91522-crailsheimstr-1": {
+      "provider_url": {
+        "url": "https://vhs-lkr-ansbach.de/Internetauftritt/cmx5f1a7d46b5201.html",
+        "quotes": [
+          "Volkshochschule des Landkreises Ansbach",
+          "Crailsheimstr. 1"
+        ],
+        "verified_at": "2026-11-28",
+        "why_url_belongs": "The page names Volkshochschule des Landkreises Ansbach and gives Crailsheimstr. 1, 91522 Ansbach, matching this snapshot row's name (VHS is the abbreviation of Volkshochschule) and exact street address. The BY table's www.landratsamt-ansbach.de value is NOT displayed: that domain redirects and its HTTPS certificate is expired. Only this one Landkreis Ansbach row is matched; not applied to any other Landratsamt."
+      },
+      "official_registration_url": null,
+      "online_registration_payment": {
+        "status": "unknown"
+      }
+    },
+    "mv-volkshochschulverband-mecklenburg-vorpommern-e-v-19061-berta-von-suttner-str-5": {
+      "provider_url": {
+        "url": "https://www.vhs-verband-mv.de/impressum",
+        "quotes": [
+          "Diese Webseite wird betrieben vom: Volkshochschulverband Mecklenburg-Vorpommern e. V."
+        ],
+        "verified_at": "2026-11-28",
+        "why_url_belongs": "The Impressum states that the website is operated by Volkshochschulverband Mecklenburg-Vorpommern e. V., exactly the name of this snapshot row. Matched by name only; no other Volkshochschulverband row (SN, TH) receives this URL."
+      },
+      "official_registration_url": null,
+      "online_registration_payment": {
+        "status": "unknown"
+      }
+    },
+    "nw-sputnik-integrations-und-uebersetzungsdienst-siued-40595-wolfgang-doering-str-4": {
+      "provider_url": {
+        "url": "https://sputnik-garath.com/",
+        "quotes": [
+          "SPUTNIK – Integrations- und Übersetzungsdienst (SIÜD) ist ein vom Bundesamt für Migration und Flüchtlinge zugelassener Träger"
+        ],
+        "verified_at": "2026-11-28",
+        "why_url_belongs": "The site identifies SPUTNIK – Integrations- und Übersetzungsdienst (SIÜD) and its Garath/Düsseldorf location, matching this NW snapshot row (BAMF source name is truncated as 'Sputnik - Integrations- und Übersetzungsdienst (SIÜD'). Only this SPUTNIK venue receives the URL."
+      },
+      "official_registration_url": null,
+      "online_registration_payment": {
+        "status": "unknown"
+      }
+    },
+    "ni-alpha-zentrum-e-v-37081-jonaplatz-6": {
+      "provider_url": null,
+      "official_registration_url": {
+        "url": "https://www.alpha-zentrum.de/pr%C3%BCfungen/einb%C3%BCrgerungstest/anmeldung/",
+        "quotes": [
+          "Eine Online-Anmeldung ist jederzeit über unser Online-Formular möglich",
+          "Bei der Online-Anmeldung zahlen Sie Prüfungsgebühr ebenfalls online"
+        ],
+        "verified_at": "2026-11-28",
+        "why_url_belongs": "This is the Alpha-Zentrum e.V. Göttingen Einbürgerungstest (EBT) Anmeldung page. Its registration and payment statements apply only to this explicitly listed venue_id; not applied to any other Alpha-Zentrum, inlingua, or same-name institution."
+      },
+      "online_registration_payment": {
+        "status": "verified",
+        "registration_evidence_url": "https://www.alpha-zentrum.de/pr%C3%BCfungen/einb%C3%BCrgerungstest/anmeldung/",
+        "payment_evidence_url": "https://www.alpha-zentrum.de/pr%C3%BCfungen/einb%C3%BCrgerungstest/anmeldung/",
+        "registration_quotes": [
+          "Eine Online-Anmeldung ist jederzeit über unser Online-Formular möglich"
+        ],
+        "payment_quotes": [
+          "Bei der Online-Anmeldung zahlen Sie Prüfungsgebühr ebenfalls online"
+        ],
+        "verified_at": "2026-11-28",
+        "why_url_belongs": "Only this Alpha-Zentrum e.V. venue (Jonaplatz 6, 37081 Göttingen) is claimed to support online registration AND online payment, based on the Einbürgerungstest Anmeldung page. The claim is explicit per venue_id and does not spread to other Alpha-Zentrum, inlingua, or similarly named venues."
+      }
+    }
+  }
+}

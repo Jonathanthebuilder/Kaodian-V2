@@ -1,0 +1,484 @@
+{
+ "added": [],
+ "anomalous_postal": [],
+ "changed": [],
+ "duplicate_addresses": [
+  {
+   "address": "ackerstr. 3, 40233 düsseldorf",
+   "ids": [
+    "nw-benedict-gmbh-40233-ackerstr-3",
+    "nw-benedict-gmbh-co-kg-40233-ackerstr-3"
+   ]
+  },
+  {
+   "address": "barbarossastr. 2, 09112 chemnitz",
+   "ids": [
+    "sn-inlingua-chemnitz-09112-barbarossastr-2",
+    "sn-mitteldeutsches-institut-fuer-qualifikation-und-berufliche-rehabilitation-miqr-gmbh-09112-barbarossastr-2"
+   ]
+  },
+  {
+   "address": "gestade 6, 54470 bernkastel-kues",
+   "ids": [
+    "rp-vhs-bernkastel-kues-54470-gestade-6",
+    "rp-volkshochschule-bernkastel-kues-54470-gestade-6"
+   ]
+  },
+  {
+   "address": "kurfürst-heinrich-str. 34, 57462 olpe",
+   "ids": [
+    "nw-volkshochschule-des-kreises-olpe-57462-kurfuerst-heinrich-str-34",
+    "nw-volkshochschule-des-kreises-olpe-57462-kurfuerst-heinrich-str-34-duplicate-row142"
+   ]
+  },
+  {
+   "address": "mörikestr. 16, 73033 göppingen",
+   "ids": [
+    "bw-vhs-goeppingen-73033-moerikestr-16",
+    "bw-volkshochschule-goeppingen-73033-moerikestr-16"
+   ]
+  },
+  {
+   "address": "wasserturmstr. 1, 06803 bitterfeld-wolfen",
+   "ids": [
+    "sn-euro-schulen-sachsen-anhalt-sued-gmbh-euro-schule-bitterfeld-wolfen-06803-wasserturmstr-1",
+    "st-euro-schulen-sachsen-anhalt-sued-gmbh-euro-schule-bitterfeld-wolfen-06803-wasserturmstr-1"
+   ]
+  }
+ ],
+ "empty_postal": [
+  {
+   "id": "rp-vhs-pirmasens-hans-sachs-str-2"
+  }
+ ],
+ "missing_fields": [
+  {
+   "field": "district",
+   "id": "be-vhs-berlin-tempelhof-schoeneberg-10781-barbarossaplatz-5"
+  },
+  {
+   "field": "district",
+   "id": "be-vhs-berlin-mitte-13347-antonstr-37"
+  },
+  {
+   "field": "district",
+   "id": "be-vhs-berlin-charlottenburg-city-west-10627-pestalozzistr-40-41"
+  },
+  {
+   "field": "district",
+   "id": "be-vhs-berlin-neukoelln-otto-suhr-12053-boddinstr-34"
+  },
+  {
+   "field": "district",
+   "id": "be-harri-reinert-volkshochschule-spandau-13597-carl-schurz-str-17"
+  },
+  {
+   "field": "district",
+   "id": "be-vhs-berlin-steglitz-zehlendorf-12207-goethestr-9-11"
+  },
+  {
+   "field": "district",
+   "id": "be-vhs-berlin-reinickendorf-13507-am-borsigturm-6"
+  },
+  {
+   "field": "district",
+   "id": "be-vhs-berlin-marzahn-hellersdorf-12627-mark-twain-str-27"
+  },
+  {
+   "field": "district",
+   "id": "be-vhs-berlin-lichtenberg-10369-paul-junius-str-71"
+  },
+  {
+   "field": "district",
+   "id": "be-vhs-berlin-treptow-koepenick-12437-baumschulenstr-79-81"
+  },
+  {
+   "field": "district",
+   "id": "be-vhs-berlin-friedrichshain-kreuzberg-10969-wassertorstr-4"
+  },
+  {
+   "field": "district",
+   "id": "be-vhs-berlin-pankow-10405-prenzlauer-allee-227-228"
+  },
+  {
+   "field": "phone",
+   "id": "bw-griechischer-kulturverein-e-v-traeger-des-sprachverbandes-70806-bahnhofstr-85"
+  },
+  {
+   "field": "lat",
+   "id": "bw-mannheimer-abendakademie-und-vhs-gmbh-68161-u-1-16-19"
+  },
+  {
+   "field": "lon",
+   "id": "bw-mannheimer-abendakademie-und-vhs-gmbh-68161-u-1-16-19"
+  },
+  {
+   "field": "lat",
+   "id": "bw-buero-fuer-aus-und-weiterbildung-schweitzer-cajic-gbr-68161-p-3-6"
+  },
+  {
+   "field": "lon",
+   "id": "bw-buero-fuer-aus-und-weiterbildung-schweitzer-cajic-gbr-68161-p-3-6"
+  },
+  {
+   "field": "phone",
+   "id": "bw-vhs-waldkirch-79183-lange-str-12"
+  },
+  {
+   "field": "email",
+   "id": "by-vhs-des-landkreises-ansbach-91522-crailsheimstr-1"
+  },
+  {
+   "field": "lat",
+   "id": "he-vhs-wiesbaden-e-v-65197-alcide-de-gasperi-str-1-4-5"
+  },
+  {
+   "field": "lon",
+   "id": "he-vhs-wiesbaden-e-v-65197-alcide-de-gasperi-str-1-4-5"
+  },
+  {
+   "field": "lat",
+   "id": "he-omega-institut-61440-holzweg-passage-12"
+  },
+  {
+   "field": "lon",
+   "id": "he-omega-institut-61440-holzweg-passage-12"
+  },
+  {
+   "field": "phone",
+   "id": "hh-hamburger-volkshochschule-20357-schanzenstr-75-77"
+  },
+  {
+   "field": "email",
+   "id": "mv-volkshochschulverband-mecklenburg-vorpommern-e-v-19061-berta-von-suttner-str-5"
+  },
+  {
+   "field": "lat",
+   "id": "mv-volkshochschulverband-mecklenburg-vorpommern-e-v-19061-berta-von-suttner-str-5"
+  },
+  {
+   "field": "lon",
+   "id": "mv-volkshochschulverband-mecklenburg-vorpommern-e-v-19061-berta-von-suttner-str-5"
+  },
+  {
+   "field": "email",
+   "id": "ni-kvhs-aurich-norden-26605-oldersumer-str-65-73"
+  },
+  {
+   "field": "phone",
+   "id": "ni-volkshochschule-braunschweig-gmbh-38100-alte-waage-15"
+  },
+  {
+   "field": "email",
+   "id": "ni-kvhs-aurich-norden-ggmbh-26506-uffenstr-1"
+  },
+  {
+   "field": "phone",
+   "id": "ni-inlingua-sprachschule-osnabrueck-49074-konrad-adenauer-ring-24"
+  },
+  {
+   "field": "email",
+   "id": "ni-stadt-salzgitter-fachdienst-bildung-volkshochschule-38226-thiestr-26a"
+  },
+  {
+   "field": "phone",
+   "id": "ni-kvhs-landkreis-harburg-21220-schulkamp-11a"
+  },
+  {
+   "field": "email",
+   "id": "nw-sputnik-integrations-und-uebersetzungsdienst-siued-40595-wolfgang-doering-str-4"
+  },
+  {
+   "field": "phone",
+   "id": "nw-vhs-herne-44623-willi-pohlmann-platz-1"
+  },
+  {
+   "field": "phone",
+   "id": "rp-kreisvolkshochschule-altenkirchen-57610-rathausstr-12"
+  },
+  {
+   "field": "email",
+   "id": "rp-kreisvolkshochschule-altenkirchen-57610-rathausstr-12"
+  },
+  {
+   "field": "lat",
+   "id": "rp-kreisvolkshochschule-altenkirchen-57610-rathausstr-12"
+  },
+  {
+   "field": "lon",
+   "id": "rp-kreisvolkshochschule-altenkirchen-57610-rathausstr-12"
+  },
+  {
+   "field": "phone",
+   "id": "rp-vhs-andernach-56626-am-stadtgraben-29"
+  },
+  {
+   "field": "phone",
+   "id": "rp-kreis-vhs-bad-duerkheim-67098-philipp-fauth-str-11"
+  },
+  {
+   "field": "phone",
+   "id": "rp-vhs-bad-kreuznach-55543-viktoriastr-13"
+  },
+  {
+   "field": "email",
+   "id": "rp-vhs-bad-kreuznach-55543-viktoriastr-13"
+  },
+  {
+   "field": "phone",
+   "id": "rp-vhs-bingen-e-v-55411-freidhof-11"
+  },
+  {
+   "field": "email",
+   "id": "rp-vhs-boppard-56154-oberstr-141"
+  },
+  {
+   "field": "email",
+   "id": "rp-vhs-daun-54550-leopoldstr-29"
+  },
+  {
+   "field": "phone",
+   "id": "rp-vhs-frankenthal-e-v-67227-stephan-cosacchi-platz-1"
+  },
+  {
+   "field": "phone",
+   "id": "rp-kreisvolkshohschule-kaiserslautern-67657-lauterstr-8"
+  },
+  {
+   "field": "email",
+   "id": "rp-kreisvolkshohschule-kaiserslautern-67657-lauterstr-8"
+  },
+  {
+   "field": "phone",
+   "id": "rp-vhs-kandel-e-v-76870-hauptstr-61"
+  },
+  {
+   "field": "email",
+   "id": "rp-vhs-kandel-e-v-76870-hauptstr-61"
+  },
+  {
+   "field": "phone",
+   "id": "rp-vhs-hunsrueck-55481-auf-der-mauer-8"
+  },
+  {
+   "field": "lat",
+   "id": "rp-vhs-kreis-suedliche-weinstrasse-76829-ander-kreuzmuehle-2"
+  },
+  {
+   "field": "lon",
+   "id": "rp-vhs-kreis-suedliche-weinstrasse-76829-ander-kreuzmuehle-2"
+  },
+  {
+   "field": "phone",
+   "id": "rp-vhs-ludwigshafen-67059-buergerhof"
+  },
+  {
+   "field": "phone",
+   "id": "rp-vhs-mainz-55116-karmeliterplatz-1"
+  },
+  {
+   "field": "phone",
+   "id": "rp-sprachschule-dr-ridder-55116-neubrunnenstr-8"
+  },
+  {
+   "field": "phone",
+   "id": "rp-vhs-neustadt-an-der-weinstrasse-67433-lindenstr-15"
+  },
+  {
+   "field": "phone",
+   "id": "rp-vhs-neuwied-die-bruecke-56564-heddesdorfer-str-33"
+  },
+  {
+   "field": "phone",
+   "id": "rp-vhs-kreis-neuwied-56564-beverwijker-ring-5"
+  },
+  {
+   "field": "email",
+   "id": "rp-vhs-kreis-neuwied-56564-beverwijker-ring-5"
+  },
+  {
+   "field": "postal_code",
+   "id": "rp-vhs-pirmasens-hans-sachs-str-2"
+  },
+  {
+   "field": "phone",
+   "id": "rp-vhs-pirmasens-hans-sachs-str-2"
+  },
+  {
+   "field": "email",
+   "id": "rp-vhs-pirmasens-hans-sachs-str-2"
+  },
+  {
+   "field": "phone",
+   "id": "rp-volkshochschule-der-verbandsgemeinde-traben-trarbach-56841-am-markt-3"
+  },
+  {
+   "field": "email",
+   "id": "rp-volkshochschule-der-verbandsgemeinde-traben-trarbach-56841-am-markt-3"
+  },
+  {
+   "field": "phone",
+   "id": "sn-mitteldeutsches-institut-fuer-qualifikation-und-berufliche-rehabilitation-miqr-gmbh-09112-barbarossastr-2"
+  },
+  {
+   "field": "phone",
+   "id": "sn-euro-schulen-west-sachsen-gmbh-chemnitz-09111-brueckenstr-8"
+  },
+  {
+   "field": "phone",
+   "id": "sn-vhs-meissen-01445-sidonienstr-1a"
+  },
+  {
+   "field": "phone",
+   "id": "sn-volkshochschule-nordsachsen-04860-puschkinstr-3"
+  },
+  {
+   "field": "phone",
+   "id": "sn-benedict-school-f-u-gemeinnuetzige-bildungseinrichtung-fuer-fortbildung-und-umschulung-sachsen-ggmbh-09112-falkeplatz-2"
+  },
+  {
+   "field": "phone",
+   "id": "sn-leipziger-gesellschaft-f-bildung-u-arbeit-mbh-04177-luetzner-str-93-95"
+  },
+  {
+   "field": "phone",
+   "id": "sn-volkshochschule-vogtland-e-v-08527-stresemannstr-92"
+  },
+  {
+   "field": "phone",
+   "id": "sn-euro-schulen-leipzig-gmbh-04315-atriumstr-3"
+  },
+  {
+   "field": "phone",
+   "id": "sn-vhs-dresden-e-v-01067-annenstr-10"
+  },
+  {
+   "field": "phone",
+   "id": "sn-euro-schulen-west-sachsen-gmbh-zwickau-08056-max-pechstein-str-29"
+  },
+  {
+   "field": "phone",
+   "id": "sn-language-coach-institute-caecilia-thiessen-04103-bauhofstr-3-5"
+  },
+  {
+   "field": "phone",
+   "id": "sn-learn-and-speak-leipzig-wolpert-schulungszentrum-sprachschule-leipzig-gmbh-04103-gutenbergplatz-1a-1e"
+  },
+  {
+   "field": "phone",
+   "id": "sn-vhs-stadt-leipzig-04105-loehrstr-3-7"
+  },
+  {
+   "field": "lat",
+   "id": "st-kreisvolkshochschule-anhalt-bitterfeld-06366-siebenbruennerpromenade-31"
+  },
+  {
+   "field": "lon",
+   "id": "st-kreisvolkshochschule-anhalt-bitterfeld-06366-siebenbruennerpromenade-31"
+  }
+ ],
+ "new_data_version": "v1-20261128-d2f68f9a",
+ "ok": true,
+ "old_data_version": "v1-20261128-d2f68f9a",
+ "per_state_counts": [
+  {
+   "delta": 0,
+   "new": 19,
+   "old": 19,
+   "state_code": "BB"
+  },
+  {
+   "delta": 0,
+   "new": 12,
+   "old": 12,
+   "state_code": "BE"
+  },
+  {
+   "delta": 0,
+   "new": 66,
+   "old": 66,
+   "state_code": "BW"
+  },
+  {
+   "delta": 0,
+   "new": 116,
+   "old": 116,
+   "state_code": "BY"
+  },
+  {
+   "delta": 0,
+   "new": 2,
+   "old": 2,
+   "state_code": "HB"
+  },
+  {
+   "delta": 0,
+   "new": 60,
+   "old": 60,
+   "state_code": "HE"
+  },
+  {
+   "delta": 0,
+   "new": 8,
+   "old": 8,
+   "state_code": "HH"
+  },
+  {
+   "delta": 0,
+   "new": 16,
+   "old": 16,
+   "state_code": "MV"
+  },
+  {
+   "delta": 0,
+   "new": 71,
+   "old": 71,
+   "state_code": "NI"
+  },
+  {
+   "delta": 0,
+   "new": 176,
+   "old": 176,
+   "state_code": "NW"
+  },
+  {
+   "delta": 0,
+   "new": 53,
+   "old": 53,
+   "state_code": "RP"
+  },
+  {
+   "delta": 0,
+   "new": 1,
+   "old": 1,
+   "state_code": "SH"
+  },
+  {
+   "delta": 0,
+   "new": 10,
+   "old": 10,
+   "state_code": "SL"
+  },
+  {
+   "delta": 0,
+   "new": 29,
+   "old": 29,
+   "state_code": "SN"
+  },
+  {
+   "delta": 0,
+   "new": 19,
+   "old": 19,
+   "state_code": "ST"
+  },
+  {
+   "delta": 0,
+   "new": 4,
+   "old": 4,
+   "state_code": "TH"
+  }
+ ],
+ "removed": [],
+ "schema_version": "v1",
+ "total": 662
+}

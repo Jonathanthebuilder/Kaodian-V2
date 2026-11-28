@@ -1,0 +1,50 @@
+[
+ {
+  "full_address": "U 1 16-19, 68161 Mannheim",
+  "id": "bw-mannheimer-abendakademie-und-vhs-gmbh-68161-u-1-16-19",
+  "reason": "failed",
+  "state_code": "BW"
+ },
+ {
+  "full_address": "P 3 ,6, 68161 Mannheim",
+  "id": "bw-buero-fuer-aus-und-weiterbildung-schweitzer-cajic-gbr-68161-p-3-6",
+  "reason": "failed",
+  "state_code": "BW"
+ },
+ {
+  "full_address": "Alcide-de-Gasperi-Str. 1,4,5, 65197 Wiesbaden",
+  "id": "he-vhs-wiesbaden-e-v-65197-alcide-de-gasperi-str-1-4-5",
+  "reason": "failed",
+  "state_code": "HE"
+ },
+ {
+  "full_address": "Holzweg-Passage 12, 61440 Oberursel (Taunus)",
+  "id": "he-omega-institut-61440-holzweg-passage-12",
+  "reason": "failed",
+  "state_code": "HE"
+ },
+ {
+  "full_address": "Berta-von-Suttner-Str. 5, 19061 Schwerin",
+  "id": "mv-volkshochschulverband-mecklenburg-vorpommern-e-v-19061-berta-von-suttner-str-5",
+  "reason": "failed",
+  "state_code": "MV"
+ },
+ {
+  "full_address": "Rathausstr. 12, 57610 Altenkirchen (Westerwald)",
+  "id": "rp-kreisvolkshochschule-altenkirchen-57610-rathausstr-12",
+  "reason": "failed",
+  "state_code": "RP"
+ },
+ {
+  "full_address": "Ander Kreuzmühle 2, 76829 Landau in der Pfalz",
+  "id": "rp-vhs-kreis-suedliche-weinstrasse-76829-ander-kreuzmuehle-2",
+  "reason": "failed",
+  "state_code": "RP"
+ },
+ {
+  "full_address": "Siebenbrünnerpromenade 31, 06366 Köthen (Anhalt)",
+  "id": "st-kreisvolkshochschule-anhalt-bitterfeld-06366-siebenbruennerpromenade-31",
+  "reason": "failed",
+  "state_code": "ST"
+ }
+]

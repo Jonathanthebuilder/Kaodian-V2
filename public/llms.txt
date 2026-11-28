@@ -1,0 +1,69 @@
+# Kaodian — 德国入籍考试考点查询 / Einbürgerungstest venue finder
+
+> 本站不是 BAMF（德国联邦移民与难民局 Bundesamt für Migration und Flüchtlinge），也不办理考试报名，不收报名资料、不接支付。
+> This site is NOT BAMF and does NOT handle exam registration. It does not collect registration data or process payments.
+
+Human-readable note for agents. Chinese-first UI + a REST + OpenAPI 3.1 service over ONE versioned official snapshot.
+
+## What this is
+
+- Static Chinese site: find a German *Einbürgerungstest* (citizenship test) venue by city / postal code / address + browser geolocation; sorted by straight-line distance ("约"/approximately); official contacts + BAMF source file per venue.
+- API: `GET /v1/venues/search` (OpenAPI 3.1 at `/openapi.json`).
+- Snapshot: `/data/venues.v1.json` + `/data/manifest.json`, schema v1. `data_version` is identical for the page and API. `retrieved_at` is NOT bumped on failed updates; a failed update never pretends old data is new.
+
+## Source and license
+
+- Publisher: Bundesamt für Migration und Flüchtlinge (BAMF). Entry: https://www.bamf.de/DE/Themen/Integration/ZugewanderteTeilnehmende/Einbuergerung/einbuergerung-node.html
+- 16 state pages (Prüfstellen in …) each link a current XLSX (`Pruefstellen-<STATE>.xlsx?__blob=publicationFile&v=…`, version read from page, not hardcoded).
+- Each venue traces to source_page_url, source_file_url, source_sheet, source_row, source_document_date, source_sha256, retrieved_at.
+- BAMF re-licensing for full-table redistribution is NOT verified (license_status=unverified). Feature-branch/PR snapshot only; not a production launch. Not merged/published until license confirmed.
+- BAMF tables contain NO exam dates, sessions, seat counts, registration URLs. Nothing here invents them.
+- Prüfstelle address = institution contact address; not proof every exam is held there.
+- Coordinates are derived, not BAMF originals. Geocoding cache: OpenStreetMap Nominatim; data © OpenStreetMap contributors, ODbL 1.0 https://osm.org/copyright. Original BAMF address text unchanged.
+
+## GET /v1/venues/search
+
+Exactly ONE location (mutually exclusive):
+
+- `address` — German address/city/postal-code free text; geocoded in Germany.
+- `postal_code` — German 5-digit PLZ (leading zeros kept); invalid -> 400.
+- `lat` + `lon` — both required; finite; in range; location restricted to Germany; invalid -> 400.
+
+Optional:
+
+- `from_date`, `to_date` — ISO 8601 YYYY-MM-DD; **must be paired**; `from_date <= to_date`; invalid -> 400.
+  **NOT applied.** No exam dates in source -> `date_constraint_applied=false`, `date_fit="unknown"`, `warnings` includes `EXAM_DATES_NOT_IN_SOURCE`. Results are NOT filtered by date. Do not claim exam dates match.
+- `max_distance_km` — positive number; default unlimited. Only venues WITH coordinates considered; excludes no-coordinate + beyond-limit venues (reasons in `warnings` + `excluded`).
+- `limit` — integer 1-50; default 10.
+- `online_registration_payment=verified` — optional; returns ONLY venues whose operator page was verified for BOTH online registration AND online payment. Applied BEFORE distance sorting and `limit`; `unknown` venues never mix in. Any other value -> 400. `unknown` does NOT mean unsupported.
+
+Errors: `400` invalid postal/coordinates/dates/limit/location-combination; `409` ambiguous location + `candidates`; `422` geocoding failed; `503` snapshot unavailable / version mismatch. `200` with `results: []` + `NO_RESULTS` when nothing matches.
+
+## Response fields
+
+Top: `data_version`, `retrieved_at`, `date_constraint_applied` (=false), `ranking_basis`="straight_line_distance_km", `warnings`, `exam_dates_in_source` (=false), `query`, `excluded`, `total_considered`, `result_count`, `results`, `source`, `geocode_attribution`, `notice`.
+
+Each result: `id`, `name`, `address`, `postal_code`, `state`, `operator`, `distance_km`, `official_registration_url`, `provider_url`, `provider_url_verified_at`, `online_registration_payment`, `registration_evidence_url`, `payment_evidence_url`, `registration_quotes`, `payment_quotes`, `online_registration_payment_verified_at`, `online_registration_payment_why_url_belongs`, `source_url`, `source_document_date`, `source_retrieved_at`, `date_fit`="unknown".
+
+- `distance_km`: approximate spherical STRAIGHT-LINE km (not driving time); null when no verified coordinates; no-coordinate venues sorted last; distance sorting applied only to venues with coordinates.
+- `provider_url`: institution official website; null unless that exact URL was verified for that exact venue_id. A provider URL is NOT a claim of online registration or payment.
+- `official_registration_url`: null unless verified as an official exam registration page. Never a normal website or BAMF source page. **When null, fall back to `provider_url` (if verified) + BAMF `source_url` + phone/email; tell the user to confirm registration with the institution.**
+- `online_registration_payment`: only `"verified"` or `"unknown"`. `"verified"` means the operator's page was checked and states BOTH online registration AND online payment **for that explicit venue_id**; the claim never spreads by name or prefix. `"unknown"` means not verified here — **NOT unsupported** and NOT a negative claim. Display it as "待核实"/pending, never as "not supported".
+- `registration_evidence_url` / `payment_evidence_url`: verified evidence pages; null when unknown.
+- `registration_quotes` / `payment_quotes`: verbatim page quotes; empty when unknown.
+- `online_registration_payment_verified_at`: verification date (YYYY-MM-DD); null when unknown.
+- `online_registration_payment_why_url_belongs`: why the evidence URL belongs to this exact venue; null when unknown.
+- Contacts: phone/email in results + official source files; "请向机构确认报名方式" / confirm exam registration with the institution.
+
+## Local run (nothing deployed)
+
+```
+npm run serve-api            # http://127.0.0.1:8787
+npm run serve-api -- --https # https://127.0.0.1:8788 (self-signed localhost dev cert)
+```
+
+Static page + API share `public/data/venues.v1.json`. Tests are ordinary HTTP clients; no external network in tests.
+
+## Production address — NOT LIVE
+
+Planned production `https://api.kaodian.94software.com/v1/venues/search` + `/openapi.json` is **not deployed; no DNS; nothing live**. Static site on kaodian.94software.com is separate. Do not call the production API address yet.
