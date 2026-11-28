@@ -146,7 +146,11 @@ export async function resolveLocation(loc, geocoder) {
   const r = await geocoder.resolveAddress(loc.address);
   if (!r) return { ok: false, error: "GEOCODE_FAILED", message: `could not geocode address in Germany: ${loc.address}` };
   if (r.ambiguous) return { ok: false, ambiguous: true, candidates: r.candidates ?? [] };
-  return { ok: true, point: { lat: r.lat, lon: r.lon }, display: r.display ?? loc.address, resolved: r };
+  // never use user input to fill result name; require a real result name/point
+  if (r.lat == null || r.lon == null || !Number.isFinite(r.lat) || !Number.isFinite(r.lon)) {
+    return { ok: false, error: "GEOCODE_FAILED", message: `unverified location: ${loc.address}` };
+  }
+  return { ok: true, point: { lat: r.lat, lon: r.lon }, display: r.display ?? null, resolved: r };
 }
 
 function venueToResult(v, queryPoint) {

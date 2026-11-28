@@ -206,3 +206,26 @@ test("409 ambiguous location with candidates", async () => {
   assert.ok(Array.isArray(j.candidates) && j.candidates.length === 2);
   await new Promise((r) => s.close(r));
 });
+
+// API-level: SAME coordinates-only Nominatim response (no display_name/name/road)
+// for BOTH street addresses. Neither may be ok / verified; not same point;
+// pure postal 10781 still works. (page src/geocode.ts unaffected.)
+test("coords-only Nominatim simulation: street addresses not verified, not same point; pure 10781 ok", async () => {
+  const { NominatimGeocoder } = await import("../geocode.mjs");
+  const { resolveLocation } = await import("../search.mjs");
+  const coordsOnlyFetch = async () => ({ ok: true, json: async () => [{ lat: "52.4922983", lon: "13.3498081" }] });
+  const geocoder = new NominatimGeocoder(null, coordsOnlyFetch);
+
+  const a = await resolveLocation({ kind: "address", address: "Barbarossaplatz 5" }, geocoder);
+  const b = await resolveLocation({ kind: "address", address: "Wrong Street 999, 10781 Berlin" }, geocoder);
+  // neither street address is a verified ok
+  assert.ok(!a.ok, `Barbarossaplatz 5 must not be ok, got ${JSON.stringify(a)}`);
+  assert.ok(!b.ok, `Wrong Street 999 must not be ok, got ${JSON.stringify(b)}`);
+  // not same verified point
+  const same = a.ok && b.ok && a.point && b.point && a.point.lat === b.point.lat && a.point.lon === b.point.lon;
+  assert.ok(!same, "must not return same verified-street coordinate");
+
+  // pure postal 10781 still uses postal centroid (not street verification)
+  const plz = await resolveLocation({ kind: "postal_code", postal_code: "10781" }, geocoder);
+  assert.ok(plz.ok, `pure postal 10781 should work, got ${JSON.stringify(plz)}`);
+});

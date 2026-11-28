@@ -50,7 +50,7 @@ export class RepoGeocoder {
     // exact city match
     const cityKey = slug(q);
     const exact = this.city[cityKey] ?? this.city[n];
-    if (exact) return { lat: exact.lat, lon: exact.lon, display: exact.name ?? q, candidates: [{ lat: exact.lat, lon: exact.lon, display: exact.name ?? q }] };
+    if (exact) return { lat: exact.lat, lon: exact.lon, display: exact.name ?? null, candidates: [{ lat: exact.lat, lon: exact.lon, display: exact.name ?? null }] };
     // exact postal match
     if (/^\d{5}$/.test(q.trim())) {
       const plz = await this.resolvePostal(q.trim());
@@ -75,9 +75,25 @@ export class RepoGeocoder {
   }
 }
 
+
+const STREET_KW_SRV = new RegExp([
+  "straße","strasse","str\\.","\\bstr\\b","weg\\b","weg$","platz","allee","ring\\b","damm","gasse","ufer","chaussee","\\btor\\b","steig","pfad","kamp","markt","street","\\broad\\b","\\blane\\b","avenue","\\bave\\b","boulevard","\\bway\\b",
+].join("|"), "i");
+function isPurePostal(q) { return /^\d{5}$/.test(String(q).trim()); }
+function hasStreetComponent(q) { return /\d/.test(q) || STREET_KW_SRV.test(q) || q.includes(","); }
+function normStreetSrv(s) { return norm(s).replace(/\b\d+[a-z]?\b/g, " ").replace(/\b\d{5}\b/g, " ").replace(/\s+/g, " ").trim(); }
+function extractStreetName(q) { return normStreetSrv(String(q).split(",")[0].replace(/\b\d{5}\b/g, " ")); }
+function streetMatches(c, streetName) {
+  if (!streetName) return false;
+  const road = normStreetSrv(c.road ?? "");
+  if (!road) return false; // missing real street name -> unverified
+  return road === streetName || road.includes(streetName) || streetName.includes(road);
+}
+
 export class NominatimGeocoder {
-  constructor(inner = null) {
+  constructor(inner = null, fetchImpl = null) {
     this.inner = inner; // fallback offline geocoder
+    this.fetchImpl = fetchImpl ?? ((...args) => fetch(...args));
     this.mem = new Map();
     this.last = 0;
   }
@@ -93,13 +109,17 @@ export class NominatimGeocoder {
     try {
       await this._rateLimited();
       const url = NOMINATIM_URL + "?" + new URLSearchParams({ format: "jsonv2", addressdetails: "1", limit: "5", countrycodes: "de", q });
-      const res = await fetch(url, { headers: { "User-Agent": USER_AGENT, "Accept-Language": "de" } });
+      const res = await this.fetchImpl(url, { headers: { "User-Agent": USER_AGENT, "Accept-Language": "de" } });
       if (res.ok) {
         const data = await res.json();
         result = (Array.isArray(data) ? data : []).map((h) => ({
-          display: h.display_name, lat: Number(h.lat), lon: Number(h.lon),
-          name: h.name, osm_type: h.osm_type, osm_id: h.osm_id, place_rank: h.place_rank,
+          // never fill result name with user input; missing name -> null
+          display: h.display_name ?? h.name ?? null, lat: Number(h.lat), lon: Number(h.lon),
+          name: h.name ?? null, osm_type: h.osm_type, osm_id: h.osm_id, place_rank: h.place_rank,
           state_code: h.address?.["ISO3166-2-lvl4"]?.replace("DE-", "") ?? null,
+          // real street name from the result; missing -> street can't be verified
+          road: h.address?.road ?? h.address?.pedestrian ?? null,
+          house_number: h.address?.house_number ?? null,
         })).filter((c) => Number.isFinite(c.lat) && Number.isFinite(c.lon));
       }
     } catch { result = null; }
@@ -116,6 +136,8 @@ export class NominatimGeocoder {
   async resolveAddress(q) {
     const inner = await (this.inner?.resolveAddress(q) ?? null);
     if (inner) return inner;
+    // pure German postal code -> postal centroid path, not street verification
+    if (isPurePostal(q)) { const plz = await this.resolvePostal(q.trim()); return plz; }
     const c = await this._query(q);
     if (!c || c.length === 0) return null;
     const nq = norm(q);
@@ -127,9 +149,19 @@ export class NominatimGeocoder {
       const id = `${(x.name || x.display || "").toLowerCase()}|${x.lat.toFixed(4)}|${x.lon.toFixed(4)}`;
       if (!seen.has(id)) { seen.add(id); distinct.push(x); }
     }
+    // --- street-containing input: require verified real street name; never user-input name; never postal centroid ---
+    const streetInput = hasStreetComponent(q) && !isPurePostal(q);
+    const streetName = extractStreetName(q);
+    if (streetInput) {
+      const verified = distinct.filter((x) => streetMatches(x, streetName));
+      if (verified.length === 1) return { lat: verified[0].lat, lon: verified[0].lon, display: verified[0].display ?? verified[0].road ?? null, verifiedStreet: true, candidates: verified };
+      if (verified.length > 1) return { ambiguous: true, candidates: verified };
+      // missing real street name / no match -> NOT verified street (not ok); caller -> 422, not same point
+      return null;
+    }
     if (distinct.length === 1 || exact.length >= 1) {
       const top = (exact[0] ?? distinct[0]);
-      return { lat: top.lat, lon: top.lon, display: top.display ?? top.name ?? q, candidates: distinct };
+      return { lat: top.lat, lon: top.lon, display: top.display ?? top.name ?? null, candidates: distinct };
     }
     return { ambiguous: true, candidates: distinct };
   }
