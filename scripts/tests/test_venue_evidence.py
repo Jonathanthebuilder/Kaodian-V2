@@ -35,6 +35,9 @@ NI_URL = "https://www.alpha-zentrum.de/pr%C3%BCfungen/einb%C3%BCrgerungstest/anm
 
 NI_REG_QUOTE = "Eine Online-Anmeldung ist jederzeit über unser Online-Formular möglich"
 NI_PAY_QUOTE = "Bei der Online-Anmeldung zahlen Sie Prüfungsgebühr ebenfalls online"
+# the two negative replacements Codex used to prove the old keyword-only check
+CODEX_NEG_REG_QUOTE = "Anmeldung nur persönlich möglich"
+CODEX_NEG_PAY_QUOTE = "Online-Zahlung nicht möglich"
 
 
 def v(vid: str, name: str, street: str = "Str. 1", plz: str = "10781", city: str = "Berlin") -> dict:
@@ -162,6 +165,42 @@ class TestEvidenceValidationFailsClosed(unittest.TestCase):
         with self.assertRaises(bs.SourceValidationError):
             bs.apply_venue_evidence(venue_set(), self._doc(entry))
 
+    def test_codex_negative_registration_quote_fails(self):
+        entry = self._verified_entry()
+        entry["online_registration_payment"]["registration_quotes"] = [CODEX_NEG_REG_QUOTE]
+        with self.assertRaises(bs.SourceValidationError) as ctx:
+            bs.apply_venue_evidence(venue_set(), self._doc(entry))
+        self.assertIn("negative or restrictive", str(ctx.exception))
+
+    def test_codex_negative_payment_quote_fails(self):
+        entry = self._verified_entry()
+        entry["online_registration_payment"]["payment_quotes"] = [CODEX_NEG_PAY_QUOTE]
+        with self.assertRaises(bs.SourceValidationError) as ctx:
+            bs.apply_venue_evidence(venue_set(), self._doc(entry))
+        self.assertIn("negative or restrictive", str(ctx.exception))
+
+    def test_bare_mentions_without_affirmation_fail(self):
+        for field, quotes in [
+            ("registration_quotes", ["Anmeldung und Online-Formular"]),
+            ("registration_quotes", ["Online-Anmeldung"]),
+            ("registration_quotes", ["Online-Formular", "Anmeldung möglich"]),
+            ("payment_quotes", ["Online-Zahlung"]),
+            ("payment_quotes", ["Online und Prüfungsgebühr"]),
+            ("payment_quotes", ["Online", "Zahlung möglich"]),
+        ]:
+            entry = self._verified_entry()
+            entry["online_registration_payment"][field] = quotes
+            with self.assertRaises(bs.SourceValidationError, msg=str(quotes)):
+                bs.apply_venue_evidence(venue_set(), self._doc(entry))
+
+    def test_alpha_affirmative_quotes_still_pass(self):
+        entry = self._verified_entry()
+        out = bs.apply_venue_evidence(venue_set(), self._doc(entry))
+        alpha = next(x for x in out if x["id"] == NI_ID)
+        self.assertEqual(alpha["online_registration_payment"]["status"], "verified")
+        self.assertEqual(alpha["online_registration_payment"]["registration_quotes"], [NI_REG_QUOTE])
+        self.assertEqual(alpha["online_registration_payment"]["payment_quotes"], [NI_PAY_QUOTE])
+
     def test_verified_without_official_registration_url_fails(self):
         entry = self._verified_entry(official_registration_url=None)
         with self.assertRaises(bs.SourceValidationError):
@@ -267,6 +306,52 @@ class TestCliEvidence(unittest.TestCase):
             self.assertIn("online_registration_payment", bad_run.stderr)
             self.assertEqual(snap_path.read_bytes(), before, "published snapshot must stay byte-identical")
             self.assertEqual((out / "CURRENT.json").read_bytes(), pointer_before)
+
+    def test_codex_negative_quotes_fail_build_and_keep_published_snapshot(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td); out = root / "out"
+            batch = self._make_batch(root)
+            empty = root / "empty.json"
+            empty.write_text(json.dumps({"schema_version": "v1", "venues": {}}), encoding="utf-8")
+            ok = self._run(batch, out, empty)
+            self.assertEqual(ok.returncode, 0, ok.stderr + ok.stdout)
+            snap_path = published(out, "venues.v1.json")
+            before = snap_path.read_bytes()
+            pointer_before = (out / "CURRENT.json").read_bytes()
+
+            vid = bs.make_id("BE", "VHS BE 0", "10781", "Hauptstr. 1")
+            cases = [
+                ("negative-registration", [CODEX_NEG_REG_QUOTE], [NI_PAY_QUOTE]),
+                ("negative-payment", [NI_REG_QUOTE], [CODEX_NEG_PAY_QUOTE]),
+            ]
+            for name, reg_quotes, pay_quotes in cases:
+                ev = root / f"{name}.json"
+                ev.write_text(json.dumps({
+                    "schema_version": "v1",
+                    "venues": {vid: {
+                        "provider_url": None,
+                        "official_registration_url": {
+                            "url": "https://example.org/anmeldung",
+                            "quotes": reg_quotes + pay_quotes,
+                            "verified_at": "2026-11-28", "why_url_belongs": "x",
+                        },
+                        "online_registration_payment": {
+                            "status": "verified",
+                            "registration_evidence_url": "https://example.org/anmeldung",
+                            "payment_evidence_url": "https://example.org/anmeldung",
+                            "registration_quotes": reg_quotes,
+                            "payment_quotes": pay_quotes,
+                            "verified_at": "2026-11-28", "why_url_belongs": "x",
+                        },
+                    }},
+                }), encoding="utf-8")
+                r = self._run(batch, out, ev)
+                self.assertNotEqual(r.returncode, 0, f"{name} must fail the build")
+                self.assertIn("online_registration_payment", r.stderr, name)
+                self.assertEqual(snap_path.read_bytes(), before,
+                                 f"{name}: published snapshot must stay byte-identical")
+                self.assertEqual((out / "CURRENT.json").read_bytes(), pointer_before,
+                                 f"{name}: pointer must stay unchanged")
 
     def test_good_evidence_attaches_to_named_venue_only(self):
         with tempfile.TemporaryDirectory() as td:

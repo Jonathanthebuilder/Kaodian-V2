@@ -139,6 +139,68 @@ LINK_EVIDENCE_KEYS = {"url", "quotes", "verified_at", "why_url_belongs"}
 ISO_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 VENUE_ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 
+# Affirmative-claim checks. Keywords alone are not enough: a negative sentence
+# ("Anmeldung nur persönlich möglich", "Online-Zahlung nicht möglich") or a
+# bare mention ("Online-Formular", "Online-Zahlung") must never reach verified.
+CLAIM_NEGATION_RE = re.compile(
+    r"\b(nicht|nichts|nie|niemals|kein|keine|keinen|keiner|keinem|keines|"
+    r"ohne|unmöglich|unmoeglich|ausgeschlossen|entfällt|entfaellt)\b"
+)
+CLAIM_RESTRICTION_RE = re.compile(
+    r"\b(nur|ausschließlich|ausschliesslich|lediglich)\s+"
+    r"(persönlich|persoenlich|vor\s+ort|schriftlich|telefonisch|per\s+post|bar)\b"
+)
+REG_ONLINE_RE = re.compile(r"\bonline\b.{0,60}\banmeld\w*|\banmeld\w*.{0,60}\bonline\b")
+REG_AFFIRMATIVE_RE = re.compile(
+    r"\b(möglich|moeglich|jederzeit|kann|können|koennen|erfolgt|erfolgen|"
+    r"nutzen|nutzbar|verfügbar|verfuegbar|anmelden)\b"
+)
+PAY_TERM = r"(zahl\w*|bezahl\w*|prüfungsgebühr\w*|pruefungsgebuehr\w*|gebühr\w*|gebuehr\w*)"
+PAY_ONLINE_RE = re.compile(
+    rf"\bonline\b.{{0,60}}\b{PAY_TERM}\b|\b{PAY_TERM}\b.{{0,60}}\bonline\b"
+)
+PAY_AFFIRMATIVE_RE = re.compile(
+    r"\b(zahlen|zahle|zahlt|bezahlen|bezahle|bezahlt|zahlbar|bezahlbar|"
+    r"möglich|moeglich|erfolgt|erfolgen|kann|können|koennen)\b"
+)
+
+
+def _normalize_claim_text(text: str) -> str:
+    """Lowercase and normalize whitespace/dashes for claim checks only.
+
+    The stored quote itself is never altered; this normalized copy is only used
+    to decide whether it affirms online registration/payment.
+    """
+    s = text.replace("\xa0", " ")
+    s = re.sub(r"[\u2010-\u2015]", "-", s)
+    return re.sub(r"\s+", " ", s).lower()
+
+
+def _assert_affirmative_claim(quotes: list[str], *, kind: str, label: str) -> None:
+    """Each quote is checked as its own sentence; fragments cannot be combined
+    into a claim. Any negation/restriction fails, and at least ONE quote must
+    affirm online registration/payment, not merely mention the keywords."""
+    texts = [_normalize_claim_text(q) for q in quotes]
+    for text in texts:
+        if CLAIM_NEGATION_RE.search(text) or CLAIM_RESTRICTION_RE.search(text):
+            raise SourceValidationError(
+                f"{label}: verified {kind} quote is negative or restrictive; it must affirm {kind}"
+            )
+    if kind == "online registration":
+        affirmative = [t for t in texts if REG_ONLINE_RE.search(t) and REG_AFFIRMATIVE_RE.search(t)]
+        if not affirmative:
+            raise SourceValidationError(
+                f"{label}: verified needs an affirmative online-registration quote "
+                "(online + Anmeldung + possibility), not a bare mention or split fragments"
+            )
+    else:
+        affirmative = [t for t in texts if PAY_ONLINE_RE.search(t) and PAY_AFFIRMATIVE_RE.search(t)]
+        if not affirmative:
+            raise SourceValidationError(
+                f"{label}: verified needs an affirmative online-payment quote "
+                "(online + payment term + possibility), not a bare mention or split fragments"
+            )
+
 
 def default_online_registration_payment() -> dict:
     """Neutral default: no claim either way (displayed as '待核实')."""
@@ -236,16 +298,8 @@ def _validate_online_registration_payment(obj, label: str) -> dict:
     pay_url = _require_https_url(obj.get("payment_evidence_url"), f"{label}.payment_evidence_url")
     reg_quotes = _require_quotes(obj.get("registration_quotes"), f"{label}.registration_quotes")
     pay_quotes = _require_quotes(obj.get("payment_quotes"), f"{label}.payment_quotes")
-    reg_text = " ".join(reg_quotes).lower()
-    pay_text = " ".join(pay_quotes).lower()
-    if "anmeldung" not in reg_text:
-        raise SourceValidationError(
-            f"{label}: verified needs an exam-specific registration quote containing 'Anmeldung'"
-        )
-    if "online" not in pay_text or not any(k in pay_text for k in ("zahl", "gebühr", "gebuehr")):
-        raise SourceValidationError(
-            f"{label}: verified needs an online-payment quote mentioning online payment/fee"
-        )
+    _assert_affirmative_claim(reg_quotes, kind="online registration", label=label)
+    _assert_affirmative_claim(pay_quotes, kind="online payment", label=label)
     return {
         "status": "verified",
         "registration_evidence_url": reg_url,
