@@ -147,9 +147,14 @@ CLAIM_NEGATION_RE = re.compile(
     r"ohne|unmöglich|unmoeglich|ausgeschlossen|entfällt|entfaellt)\b"
 )
 CLAIM_RESTRICTION_RE = re.compile(
-    r"\b(nur|ausschließlich|ausschliesslich|lediglich)\s+"
-    r"(persönlich|persoenlich|vor\s+ort|schriftlich|telefonisch|per\s+post|bar)\b"
+    r"\b(nur|ausschließlich|ausschliesslich|lediglich)\s+(?:mit\s+)?"
+    r"(persönlich|persoenlich|vor\s+ort|schriftlich|telefonisch|per\s+post|"
+    r"bar|barzahlung|bargeld)\b"
 )
+# Complete-sentence boundary. A claim may not be assembled from an earlier
+# "Online-Anmeldung"/"Online-Zahlung" plus a later "möglich". Clause separators
+# are boundaries too, so fragments cannot be glued across them.
+CLAIM_SENTENCE_SPLIT_RE = re.compile(r"[.!?;:\n]+")
 REG_ONLINE_RE = re.compile(r"\bonline\b.{0,60}\banmeld\w*|\banmeld\w*.{0,60}\bonline\b")
 REG_AFFIRMATIVE_RE = re.compile(
     r"\b(möglich|moeglich|jederzeit|kann|können|koennen|erfolgt|erfolgen|"
@@ -165,40 +170,47 @@ PAY_AFFIRMATIVE_RE = re.compile(
 )
 
 
-def _normalize_claim_text(text: str) -> str:
-    """Lowercase and normalize whitespace/dashes for claim checks only.
+def _claim_sentences(text: str) -> list[str]:
+    """Split a quote into complete sentences/clauses for claim checks only.
 
-    The stored quote itself is never altered; this normalized copy is only used
-    to decide whether it affirms online registration/payment.
+    The stored quote itself is never altered. Splitting prevents an earlier
+    fragment ("Online-Anmeldung.") from being combined with a later affirmative
+    word ("möglich") into a claim that the page never made.
     """
     s = text.replace("\xa0", " ")
     s = re.sub(r"[\u2010-\u2015]", "-", s)
-    return re.sub(r"\s+", " ", s).lower()
+    parts = CLAIM_SENTENCE_SPLIT_RE.split(s)
+    return [re.sub(r"\s+", " ", p).strip().lower() for p in parts if p.strip()]
 
 
 def _assert_affirmative_claim(quotes: list[str], *, kind: str, label: str) -> None:
-    """Each quote is checked as its own sentence; fragments cannot be combined
-    into a claim. Any negation/restriction fails, and at least ONE quote must
-    affirm online registration/payment, not merely mention the keywords."""
-    texts = [_normalize_claim_text(q) for q in quotes]
-    for text in texts:
+    """Require ONE complete sentence to affirm online registration/payment.
+
+    Each quote is split into sentences; fragments cannot be combined. Any
+    negation/restriction anywhere fails, and at least one complete sentence must
+    contain the online term, the registration/payment term, and an affirmative
+    possibility in that same sentence."""
+    sentences = [s for q in quotes for s in _claim_sentences(q)]
+    if not sentences:
+        raise SourceValidationError(f"{label}: verified {kind} quote is empty")
+    for text in sentences:
         if CLAIM_NEGATION_RE.search(text) or CLAIM_RESTRICTION_RE.search(text):
             raise SourceValidationError(
                 f"{label}: verified {kind} quote is negative or restrictive; it must affirm {kind}"
             )
     if kind == "online registration":
-        affirmative = [t for t in texts if REG_ONLINE_RE.search(t) and REG_AFFIRMATIVE_RE.search(t)]
+        affirmative = [t for t in sentences if REG_ONLINE_RE.search(t) and REG_AFFIRMATIVE_RE.search(t)]
         if not affirmative:
             raise SourceValidationError(
-                f"{label}: verified needs an affirmative online-registration quote "
-                "(online + Anmeldung + possibility), not a bare mention or split fragments"
+                f"{label}: verified needs ONE complete sentence affirming online registration "
+                "(online + Anmeldung + possibility); separate sentences/fragments cannot be combined"
             )
     else:
-        affirmative = [t for t in texts if PAY_ONLINE_RE.search(t) and PAY_AFFIRMATIVE_RE.search(t)]
+        affirmative = [t for t in sentences if PAY_ONLINE_RE.search(t) and PAY_AFFIRMATIVE_RE.search(t)]
         if not affirmative:
             raise SourceValidationError(
-                f"{label}: verified needs an affirmative online-payment quote "
-                "(online + payment term + possibility), not a bare mention or split fragments"
+                f"{label}: verified needs ONE complete sentence affirming online payment "
+                "(online + payment term + possibility); separate sentences/fragments cannot be combined"
             )
 
 
