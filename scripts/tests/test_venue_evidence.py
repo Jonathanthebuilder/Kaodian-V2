@@ -42,6 +42,10 @@ CODEX_NEG_PAY_QUOTE = "Online-Zahlung nicht möglich"
 # supplies "möglich"; neither sentence itself affirms online registration/payment
 CODEX_CROSS_REG_QUOTE = "Online-Anmeldung. Persönliche Anmeldung ist möglich."
 CODEX_CROSS_PAY_QUOTE = "Online-Zahlung. Barzahlung ist möglich."
+# comma fragments: the online term is before the comma, the affirmative word is
+# after it; neither clause itself affirms online registration/payment
+CODEX_COMMA_REG_QUOTE = "Online-Anmeldung, persönliche Anmeldung ist möglich"
+CODEX_COMMA_PAY_QUOTE = "Online-Zahlung, Barzahlung ist möglich"
 
 
 def v(vid: str, name: str, street: str = "Str. 1", plz: str = "10781", city: str = "Berlin") -> dict:
@@ -196,6 +200,17 @@ class TestEvidenceValidationFailsClosed(unittest.TestCase):
         with self.assertRaises(bs.SourceValidationError) as ctx:
             bs.apply_venue_evidence(venue_set(), self._doc(entry))
         self.assertIn("ONE complete sentence", str(ctx.exception))
+
+    def test_codex_comma_fragment_quotes_fail(self):
+        for field, quote in [
+            ("registration_quotes", CODEX_COMMA_REG_QUOTE),
+            ("payment_quotes", CODEX_COMMA_PAY_QUOTE),
+        ]:
+            entry = self._verified_entry()
+            entry["online_registration_payment"][field] = [quote]
+            with self.assertRaises(bs.SourceValidationError, msg=quote) as ctx:
+                bs.apply_venue_evidence(venue_set(), self._doc(entry))
+            self.assertIn("ONE complete sentence", str(ctx.exception))
 
     def test_restrictive_in_person_or_cash_quotes_still_fail(self):
         for field, quote in [
@@ -399,6 +414,52 @@ class TestCliEvidence(unittest.TestCase):
             cases = [
                 ("cross-registration", [CODEX_CROSS_REG_QUOTE], [NI_PAY_QUOTE]),
                 ("cross-payment", [NI_REG_QUOTE], [CODEX_CROSS_PAY_QUOTE]),
+            ]
+            for name, reg_quotes, pay_quotes in cases:
+                ev = root / f"{name}.json"
+                ev.write_text(json.dumps({
+                    "schema_version": "v1",
+                    "venues": {vid: {
+                        "provider_url": None,
+                        "official_registration_url": {
+                            "url": "https://example.org/anmeldung",
+                            "quotes": reg_quotes + pay_quotes,
+                            "verified_at": "2026-11-28", "why_url_belongs": "x",
+                        },
+                        "online_registration_payment": {
+                            "status": "verified",
+                            "registration_evidence_url": "https://example.org/anmeldung",
+                            "payment_evidence_url": "https://example.org/anmeldung",
+                            "registration_quotes": reg_quotes,
+                            "payment_quotes": pay_quotes,
+                            "verified_at": "2026-11-28", "why_url_belongs": "x",
+                        },
+                    }},
+                }), encoding="utf-8")
+                r = self._run(batch, out, ev)
+                self.assertEqual(r.returncode, 1, f"{name} must exit 1: {r.stderr}")
+                self.assertIn("ONE complete sentence", r.stderr, name)
+                self.assertEqual(snap_path.read_bytes(), before,
+                                 f"{name}: published snapshot must stay byte-identical")
+                self.assertEqual((out / "CURRENT.json").read_bytes(), pointer_before,
+                                 f"{name}: pointer must stay unchanged")
+
+    def test_codex_comma_fragment_quotes_fail_full_build_and_keep_snapshot(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td); out = root / "out"
+            batch = self._make_batch(root)
+            empty = root / "empty.json"
+            empty.write_text(json.dumps({"schema_version": "v1", "venues": {}}), encoding="utf-8")
+            ok = self._run(batch, out, empty)
+            self.assertEqual(ok.returncode, 0, ok.stderr + ok.stdout)
+            snap_path = published(out, "venues.v1.json")
+            before = snap_path.read_bytes()
+            pointer_before = (out / "CURRENT.json").read_bytes()
+
+            vid = bs.make_id("BE", "VHS BE 0", "10781", "Hauptstr. 1")
+            cases = [
+                ("comma-registration", [CODEX_COMMA_REG_QUOTE], [NI_PAY_QUOTE]),
+                ("comma-payment", [NI_REG_QUOTE], [CODEX_COMMA_PAY_QUOTE]),
             ]
             for name, reg_quotes, pay_quotes in cases:
                 ev = root / f"{name}.json"
