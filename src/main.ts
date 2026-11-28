@@ -426,6 +426,12 @@ async function onSearch(query: string): Promise<void> {
       state.point = null; state.pointDisplay = "";
       state.notice = { kind: "error", message: res.message + "（可重新输入，或从候选中选择；也可改用“使用我的位置”。）" };
       state.showResults = false; break;
+    case "unverified":
+      // street couldn't be verified; NOT silently a postal centroid; suggest postal/city/geolocation
+      state.point = null; state.pointDisplay = "";
+      state.notice = { kind: "warn", message: res.message + (res.suggestion ? `（${res.suggestion}，或“使用我的位置”。）` : "") };
+      state.candidates = res.candidates ?? [];
+      state.showResults = false; break;
     case "ok":
       state.point = res.point; state.pointDisplay = res.display; state.pointVia = res.via;
       state.showResults = true;

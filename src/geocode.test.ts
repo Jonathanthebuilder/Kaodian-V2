@@ -45,9 +45,34 @@ test("unknown -> not_found", async () => {
   assert.equal(r.kind, "not_found");
 });
 
-test("postal embedded in full address still locates", async () => {
-  const r = await resolveQuery("Barbarossaplatz 5, 10781 Berlin", { caches, venues });
+// A street-containing address must NOT silently become a bare postal-code
+// centroid. It must be street-geocoded + street-name verified, or be
+// ambiguous/unverified. These two must NOT return the same verified-street point.
+test("street address is NOT resolved to bare postal centroid (Barbarossaplatz 5 vs Wrong Street 999)", async () => {
+  const a = await resolveQuery("Barbarossaplatz 5", { caches, venues, allowNetwork: false });
+  const b = await resolveQuery("Wrong Street 999, 10781 Berlin", { caches, venues, allowNetwork: false });
+  // Barbarossaplatz 5 here has no venue match in `venues` + offline -> not a postal centroid
+  const samePoint = a.kind === "ok" && b.kind === "ok" && a.point && b.point &&
+    a.point.lat === b.point.lat && a.point.lon === b.point.lon;
+  assert.ok(!samePoint, "must not return same verified-street coordinate");
+  // fabricated street must not be "ok verified postal centroid"
+  assert.ok(!(b.kind === "ok" && b.via === "postal_code"), "Wrong Street must not become postal centroid");
+  assert.ok(b.kind === "unverified" || b.kind === "ambiguous" || b.kind === "not_found", `got ${b.kind}`);
+});
+
+test("full address with postal + street is street-verified, not bare postal centroid", async () => {
+  // offline: nothing to verify street against in `caches`, no venue -> unverified/not postal
+  const r = await resolveQuery("Barbarossaplatz 5, 10781 Berlin", { caches, venues: [], allowNetwork: false });
+  assert.ok(!(r.kind === "ok" && r.via === "postal_code"), "not silently postal centroid");
+  assert.ok(r.kind === "unverified" || r.kind === "ambiguous" || r.kind === "not_found" || r.kind === "ok");
+  // if ok, must be verified street, NOT via postal_code
+  if (r.kind === "ok") assert.notEqual(r.via, "postal_code");
+});
+
+test("pure 5-digit postal still uses postal centroid", async () => {
+  const r = await resolveQuery("10781", { caches, venues });
   assert.equal(r.kind, "ok");
+  if (r.kind === "ok") assert.equal(r.via, "postal_code");
 });
 
 test("slug transliterates German umlauts", () => {
