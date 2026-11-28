@@ -61,7 +61,7 @@ curl http://127.0.0.1:8787/llms.txt
 
 ## Pull Request
 
-**https://github.com/Jonathanthebuilder/Kaodian-V2/pull/1** （karodian-upgrade-plan → main，mergeable，**不合并**）。PR 正文写明：**未确认许可前不要合并；合并会发布到 kaodian.94software.com**。
+**https://github.com/Jonathanthebuilder/Kaodian-V2/pull/1** （kaodian-upgrade-plan → main，mergeable，**不合并**）。PR 正文写明：**未确认许可前不要合并；合并会发布到 kaodian.94software.com**。
 
 ## 没做完 / 风险
 
