@@ -1,0 +1,480 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Kaodian Einbürgerungstest Venue Search API",
+    "version": "1.0.0",
+    "summary": "Local HTTPS-style venue search over a versioned BAMF snapshot. Not BAMF; not a registration service.",
+    "description": "GET /v1/venues/search returns BAMF-listed Einbürgerungstest venues from one versioned official snapshot, sorted by straight-line (spherical) distance in km (approximately, 'ca.'), then id. **Not BAMF.** This service does not handle exam registration and never invents registration pages: `official_registration_url` is null unless a page has been verified as an official registration page; `provider_url` is null unless the operator's official site has been verified. The official BAMF tables contain NO exam dates, sessions, seat counts, or registration URLs. **Date filtering:** `from_date`/`to_date` (ISO 8601, must be paired, `from_date <= to_date`) are accepted for contract compatibility but NEVER filter results; every request returns `date_constraint_applied=false`, `date_fit=\"unknown\"`, and `warnings` including `EXAM_DATES_NOT_IN_SOURCE`. **Location:** exactly one of `address`, `postal_code`, or `lat`+`lon`; location restricted to Germany; invalid postal/coordinates/dates -> 400; ambiguous geocoding -> 409 with candidates; geocoding failure -> 422; snapshot unavailable -> 503. **Distance:** spherical great-circle straight-line km (not driving time), reported as approximate; venues without coordinates sort after venues with distance; with `max_distance_km`, only venues WITH coordinates are considered and venues beyond the limit are excluded (reported in `warnings`/`excluded`); distance thresholds apply only to venues with coordinates. **Provenance:** each result links the exact source XLSX (`source_url`), `source_document_date`, `source_retrieved_at`, `postal_code`, `state`, `operator`. BAMF table 'Prüfstellen' address is an institution contact address, not proof each exam happens there. **Contacts:** use phone/email in `/v1/venues/search` results and official source files; ask the institution to confirm exam registration. **Source:** Bundesamt für Migration und Flüchtlinge (BAMF); BAMF license for full re-licensing NOT verified. **Production address https://api.kaodian.94software.com NOT live; no DNS; nothing deployed.** See /llms.txt.",
+    "license": {
+      "name": "BAMF re-licensing not verified; review snapshot only"
+    },
+    "contact": {
+      "name": "kaodian",
+      "url": "https://github.com/Jonathanthebuilder/Kaodian-V2"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:8787",
+      "description": "Local HTTP (nothing deployed)"
+    },
+    {
+      "url": "https://127.0.0.1:8788",
+      "description": "Local HTTPS with self-signed dev certificate (nothing deployed)"
+    },
+    {
+      "url": "https://api.kaodian.94software.com",
+      "description": "PLANNED production HTTPS — NOT LIVE; no DNS; nothing deployed"
+    }
+  ],
+  "paths": {
+    "/v1/venues/search": {
+      "get": {
+        "operationId": "searchVenues",
+        "summary": "Find German Einbürgerungstest venues near a location",
+        "description": "Exactly one location input required. `address`, `postal_code`, and `lat`+`lon` are mutually exclusive. `from_date` and `to_date` are optional but MUST be paired. Date requests never filter; `EXAM_DATES_NOT_IN_SOURCE`. Results sorted by distance_km ascending then id; no-coordinate venues last. `data_version` matches the static page snapshot.",
+        "parameters": [
+          {
+            "name": "address",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "German address, city, or postal code as free text; geocoded in Germany. Ambiguous -> 409 + candidates; failure -> 422. Mutually exclusive with postal_code and lat+lon.",
+            "example": "Barbarossaplatz 5, 10781 Berlin"
+          },
+          {
+            "name": "postal_code",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{5}$"
+            },
+            "description": "German 5-digit PLZ (leading zeros kept). Invalid -> 400; cannot resolve -> 422. Mutually exclusive.",
+            "example": "10781"
+          },
+          {
+            "name": "lat",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "number",
+              "minimum": -90,
+              "maximum": 90
+            },
+            "description": "Latitude; MUST be paired with `lon`. Invalid -> 400. Location restricted to Germany. Mutually exclusive.",
+            "example": 52.52
+          },
+          {
+            "name": "lon",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180
+            },
+            "description": "Longitude; MUST be paired with `lat`. Invalid -> 400. Location restricted to Germany. Mutually exclusive.",
+            "example": 13.405
+          },
+          {
+            "name": "from_date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date"
+            },
+            "description": "ISO 8601 date YYYY-MM-DD; MUST be paired with `to_date`; `from_date <= to_date`. Optional. NOT applied (no exam dates in source); returns date_constraint_applied=false + EXAM_DATES_NOT_IN_SOURCE.",
+            "example": "2027-01-01"
+          },
+          {
+            "name": "to_date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date"
+            },
+            "description": "ISO 8601 date YYYY-MM-DD; MUST be paired with `from_date`. Optional. NOT applied.",
+            "example": "2027-01-31"
+          },
+          {
+            "name": "max_distance_km",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "exclusiveMinimum": 0
+            },
+            "description": "Positive number; default unlimited. Only venues WITH coordinates are considered; excludes no-coordinate + beyond-limit venues (reported). Invalid -> 400.",
+            "example": 10
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 10
+            },
+            "description": "1-50; default 10. Invalid -> 400.",
+            "example": 10
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Search results (also when zero results; then `warnings` includes NO_RESULTS).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchResponse"
+                },
+                "examples": {
+                  "with_dates": {
+                    "$ref": "#/components/examples/WithDates"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid postal code, coordinates, dates, max_distance_km, limit, or location combination (address/postal_code/lat+lon not exactly one; lat without lon; dates not paired; from>to; location outside Germany).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Ambiguous location. `candidates` lists disambiguation choices.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AmbiguousLocation"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Geocoding failed (address not found in Germany; postal code cannot be resolved).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Snapshot unavailable, or snapshot/manifest data_version mismatch. `retrieved_at` is NOT bumped; old snapshot is not pretended to be new.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "string"
+          },
+          "message": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "AmbiguousLocation": {
+        "type": "object",
+        "required": [
+          "error",
+          "candidates"
+        ],
+        "properties": {
+          "error": {
+            "type": "string",
+            "const": "AMBIGUOUS_LOCATION"
+          },
+          "message": {
+            "type": "string"
+          },
+          "candidates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LocationCandidate"
+            }
+          }
+        }
+      },
+      "LocationCandidate": {
+        "type": "object",
+        "required": [
+          "display"
+        ],
+        "properties": {
+          "display": {
+            "type": "string"
+          },
+          "lat": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "lon": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "state_code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "SearchResponse": {
+        "type": "object",
+        "required": [
+          "data_version",
+          "retrieved_at",
+          "date_constraint_applied",
+          "ranking_basis",
+          "warnings",
+          "results"
+        ],
+        "properties": {
+          "data_version": {
+            "type": "string",
+            "description": "Same data_version as manifest + static page snapshot."
+          },
+          "retrieved_at": {
+            "type": "string",
+            "description": "Snapshot retrieval date; NOT bumped on failed updates."
+          },
+          "date_constraint_applied": {
+            "type": "boolean",
+            "const": false,
+            "description": "Always false; dates are accepted but never applied."
+          },
+          "ranking_basis": {
+            "type": "string",
+            "const": "straight_line_distance_km"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Always includes EXAM_DATES_NOT_IN_SOURCE (source has no exam dates); plus NO_RESULTS, coordinate/distance exclusions.",
+            "example": [
+              "EXAM_DATES_NOT_IN_SOURCE"
+            ]
+          },
+          "exam_dates_in_source": {
+            "type": "boolean",
+            "const": false
+          },
+          "query": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "excluded": {
+            "type": "object",
+            "properties": {
+              "no_coordinates": {
+                "type": "integer"
+              },
+              "beyond_max_distance": {
+                "type": "integer"
+              }
+            },
+            "additionalProperties": true
+          },
+          "total_considered": {
+            "type": "integer"
+          },
+          "result_count": {
+            "type": "integer"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VenueResult"
+            }
+          },
+          "source": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": true
+          },
+          "geocode_attribution": {
+            "type": "string"
+          },
+          "notice": {
+            "type": "string"
+          }
+        }
+      },
+      "VenueResult": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "address",
+          "postal_code",
+          "state",
+          "operator",
+          "distance_km",
+          "official_registration_url",
+          "provider_url",
+          "source_url",
+          "source_document_date",
+          "source_retrieved_at",
+          "date_fit"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "description": "BAMF official venue name (name_de)."
+          },
+          "address": {
+            "type": "string",
+            "description": "Full address: street, postal code, city. Institution contact address, not proof of exam site."
+          },
+          "postal_code": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\d{5}$",
+            "description": "5-digit German PLZ; nullable."
+          },
+          "state": {
+            "type": "string",
+            "description": "Federal state code, e.g. BE."
+          },
+          "operator": {
+            "type": "string",
+            "description": "Original Prüfstelle name from BAMF table."
+          },
+          "distance_km": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Approximate spherical straight-line km; NOT driving time; null when venue has no verified coordinates; no-coordinate venues sort last."
+          },
+          "official_registration_url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Official registration page; null unless verified. Never a normal website or BAMF source page. NEVER invented."
+          },
+          "provider_url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Operator official site; null unless verified."
+          },
+          "source_url": {
+            "type": "string",
+            "description": "Exact BAMF XLSX URL for this row."
+          },
+          "source_document_date": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "Visible BAMF page Datum."
+          },
+          "source_retrieved_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Snapshot retrieval date."
+          },
+          "date_fit": {
+            "type": "string",
+            "const": "unknown",
+            "description": "Always unknown; no exam dates in source."
+          }
+        }
+      }
+    },
+    "examples": {
+      "WithDates": {
+        "summary": "Request with date range; not filtered",
+        "value": {
+          "data_version": "v1-20261128-example",
+          "retrieved_at": "2026-11-28",
+          "date_constraint_applied": false,
+          "ranking_basis": "straight_line_distance_km",
+          "warnings": [
+            "EXAM_DATES_NOT_IN_SOURCE"
+          ],
+          "results": [
+            {
+              "id": "be-vhs-berlin-tempelhof-schoeneberg-10781-barbarossaplatz-5",
+              "name": "VHS Berlin-Tempelhof-Schöneberg",
+              "address": "Barbarossaplatz 5, 10781 Berlin",
+              "postal_code": "10781",
+              "state": "BE",
+              "operator": "VHS Berlin-Tempelhof-Schöneberg",
+              "distance_km": null,
+              "official_registration_url": null,
+              "provider_url": null,
+              "source_url": "https://www.bamf.de/SharedDocs/Anlagen/DE/Integration/Einbuergerung/Pruefstellen-BE.xlsx?__blob=publicationFile&v=13",
+              "source_document_date": "2026-09-11",
+              "source_retrieved_at": "2026-11-28",
+              "date_fit": "unknown"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

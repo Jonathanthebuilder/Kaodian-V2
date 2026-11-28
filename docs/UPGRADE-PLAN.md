@@ -121,3 +121,13 @@ Host: api.kaodian.94software.com
 - **官方改版与源数据错误**：入口、文件版本、列名和州内行数会变；强校验、差异评审、来源指针、失败保留旧版并明确标旧。BAMF 自身声明不保证文件完整和最新，本站不能承诺场次或资格。
 - **地理编码与隐私**：地址质量、前导零和歧义会影响排序；记录置信度、允许人工修正派生坐标，保持原表地址不变。用户定位只在授权后使用，查询日志不长期保存精确地址/坐标；托管地理编码商的许可、费用和数据处理安排在部署前复核。
 - **部署与域名**：Pages 当前 `https_enforced=false`，自定义域名本机可能误解析；需要核实 DNS、HTTPS 和新 API 子域名可达性。GitHub Pages 不提供动态 API，边缘函数部署和快照同步是额外运维工作。评审完成前不向 `main` 合并、push 或触发 Pages 发布。
+
+
+---
+
+## 实施附注（2026-11-28 实现时）
+
+- **生产地址尚未开通**：`https://api.kaodian.94software.com`（§5 拟定）**未申请/配置 DNS、未部署边缘函数、没有任何东西在该地址运行**；本升级只在仓库内提供**可本地运行**的服务（`npm run serve-api` → `http://127.0.0.1:8787`，`--https` → 自签名 `https://127.0.0.1:8788`），OpenAPI 3.1 为 `server/openapi.json`，`/llms.txt` 同版本。**不申请 DNS、不部署 api.kaodian.94software.com。**
+- **许可未核实**：BAMF 尚未明确整表转载许可；完整派生快照 `public/data/venues.v1.json` + 原始 XLSX `data/raw/bamf-2026-11-28/` 仅供功能分支/PR 评审；**未确认许可前不要合并**；**合并会发布到 kaodian.94software.com**。
+- **不合并旧数据**：旧站 706 条 `public/data/venues.json` 保留但不并入；快照为 BAMF 2026-11-28 16 份官方 XLSX 共 **662** 条。
+- 实现切片见本仓库提交：slice 1 数据 / slice 2 中文选点页 / slice 3 Agent 接口（在 `kaodian-upgrade-plan` 分支，PR 向 `main`，不合并、不推送 main/master、不触发 Pages）。
