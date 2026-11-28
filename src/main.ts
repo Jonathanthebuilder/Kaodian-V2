@@ -50,9 +50,15 @@ async function fetchJson(url: string): Promise<any> {
 async function loadAll(): Promise<void> {
   loadError = null;
   try {
+    // readers read ONLY the single atomic pointer (CURRENT.json) to a complete versioned group
+    let group = `${BASE}data/`; // legacy flat fallback
+    try {
+      const ptr = await fetchJson(`${BASE}data/CURRENT.json`);
+      if (ptr && ptr.group) group = `${BASE}data/${ptr.group}/`;
+    } catch { /* fall back to flat layout */ }
     const [snap, man, postal, city] = await Promise.all([
-      fetchJson(`${BASE}data/venues.v1.json`),
-      fetchJson(`${BASE}data/manifest.json`),
+      fetchJson(`${group}venues.v1.json`),
+      fetchJson(`${group}manifest.json`),
       fetchJson(`${BASE}data/geocode/postal-centroids.json`).catch(() => ({})),
       fetchJson(`${BASE}data/geocode/city-centroids.json`).catch(() => ({})),
     ]);
@@ -226,7 +232,7 @@ function renderNotice(): HTMLElement {
     const list = el("ul", { className: "candidate-list" });
     for (const c of state.candidates) {
       const li = el("li");
-      const b = el("button", { type: "button", className: "btn" }, [c.display + (c.state_code ? ` (${c.state_code})` : "")]);
+      const b = el("button", { type: "button", className: "btn" }, [(c.display ?? "") + (c.state_code ? ` (${c.state_code})` : "")]);
       b.addEventListener("click", () => { void onPickCandidate(c); });
       li.appendChild(b); list.appendChild(li);
     }
@@ -443,7 +449,7 @@ async function onSearch(query: string): Promise<void> {
 
 async function onPickCandidate(c: Candidate): Promise<void> {
   state.candidates = []; state.notice = null;
-  state.point = { lat: c.lat, lon: c.lon }; state.pointDisplay = c.display; state.pointVia = "address";
+  state.point = { lat: c.lat, lon: c.lon }; state.pointDisplay = c.display ?? ""; state.pointVia = "address";
   state.searched = true; state.showResults = true; render();
 }
 

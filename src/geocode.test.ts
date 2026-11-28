@@ -96,3 +96,28 @@ test("sortVenues distance asc, no-coord last, stable id; name mode", () => {
   const n = sortVenues(v, null, "name");
   assert.deepEqual(n.map((x) => x.id), ["a", "b"]);
 });
+
+// Online simulation: SAME coordinates-only Nominatim response (no name fields, no
+// road/street name) for BOTH queries. Missing street name -> unverified; user
+// input must NOT be used to fill result name and pass street verification.
+test("coords-only Nominatim response (no name/road) => unverified, not same verified street", async () => {
+  const coordsOnlyFetch = (async () => ({ ok: true, json: async () => [{ lat: "52.4922983", lon: "13.3498081" }] })) as unknown as typeof fetch;
+  const emptyCaches = { postal: {}, city: {} };
+  const a = await resolveQuery("Barbarossaplatz 5", { caches: emptyCaches, venues: [], allowNetwork: true, fetchImpl: coordsOnlyFetch });
+  const b = await resolveQuery("Wrong Street 999, 10781 Berlin", { caches: emptyCaches, venues: [], allowNetwork: true, fetchImpl: coordsOnlyFetch });
+  for (const r of [a, b]) {
+    assert.ok(!(r.kind === "ok" && r.verifiedStreet === true), `${r.kind} must not be verifiedStreet`);
+    assert.ok(r.kind !== "ok" || r.via !== "address", "coords-only must not verify street");
+  }
+  const same = a.kind === "ok" && b.kind === "ok" && a.point && b.point && a.point.lat === b.point.lat && a.point.lon === b.point.lon;
+  assert.ok(!same, "must not return same verified-street coordinate");
+  assert.ok(b.kind === "unverified" || b.kind === "ambiguous" || b.kind === "not_found", `got ${b.kind}`);
+  // user input not used to fill result name to pass verification
+  assert.ok(!(b.kind === "ok" && b.verifiedStreet), "no fabricated result name");
+});
+
+test("result without street name is unverified even if display_name present", async () => {
+  const namedNoStreet = (async () => ({ ok: true, json: async () => [{ lat: "52.4922983", lon: "13.3498081", display_name: "Some Place, Berlin" }] })) as unknown as typeof fetch;
+  const r = await resolveQuery("Wrong Street 999, 10781 Berlin", { caches: { postal: {}, city: {} }, venues: [], allowNetwork: true, fetchImpl: namedNoStreet });
+  assert.ok(!(r.kind === "ok" && r.verifiedStreet === true));
+});

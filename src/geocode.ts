@@ -10,7 +10,7 @@
 // `unverified`, prompting the user to use postal code, city, or geolocation.
 
 export interface LatLon { lat: number; lon: number }
-export interface Candidate { display: string; lat: number; lon: number; state_code?: string | null; road?: string | null; houseNumber?: string | null }
+export interface Candidate { display: string | null; lat: number; lon: number; state_code?: string | null; road?: string | null; houseNumber?: string | null }
 export interface VenueLite {
   id: string; name_de: string; city: string; postal_code: string | null;
   lat: number | null; lon: number | null; full_address: string; state_code: string; street_address?: string | null;
@@ -133,7 +133,7 @@ async function resolveCityOnly(q: string, opts: ResolveOptions): Promise<Resolut
   }
 
   const cityMatches = collectCityMatches(opts.caches.city, nq);
-  if (cityMatches.length === 1) return { kind: "ok", point: { lat: cityMatches[0].lat, lon: cityMatches[0].lon }, display: cityMatches[0].display, via: "city" };
+  if (cityMatches.length === 1) return { kind: "ok", point: { lat: cityMatches[0].lat, lon: cityMatches[0].lon }, display: cityMatches[0].display ?? "", via: "city" };
   if (cityMatches.length > 1) return { kind: "ambiguous", candidates: cityMatches, message: "城市/地点不够明确，请选择候选。" };
 
   // network geocoding for a city name (no street to verify)
@@ -141,7 +141,7 @@ async function resolveCityOnly(q: string, opts: ResolveOptions): Promise<Resolut
   if (online.length === 1) { const t = online[0]; return { kind: "ok", point: { lat: t.lat, lon: t.lon }, display: t.display ?? q, via: "city" }; }
   if (online.length > 1) {
     // pure city query ambiguity: multiple distinct places
-    const exact = online.filter((c) => norm(c.display).startsWith(nq));
+    const exact = online.filter((c) => norm(c.display ?? "").startsWith(nq));
     if (exact.length === 1) { const t = exact[0]; return { kind: "ok", point: { lat: t.lat, lon: t.lon }, display: t.display ?? q, via: "city" }; }
     return { kind: "ambiguous", candidates: online, message: "地点不够明确，请选择候选。" };
   }
@@ -168,7 +168,7 @@ async function resolveStreetAddress(q: string, opts: ResolveOptions): Promise<Re
   if (opts.allowNetwork) {
     const cands = await queryNominatim(q, opts);
     const verified = cands.filter((c) => streetMatches(c, streetName));
-    if (verified.length === 1) { const t = verified[0]; return { kind: "ok", point: { lat: t.lat, lon: t.lon }, display: t.display ?? q, via: "address", verifiedStreet: true }; }
+    if (verified.length === 1) { const t = verified[0]; return { kind: "ok", point: { lat: t.lat, lon: t.lon }, display: t.display ?? t.road ?? q, via: "address", verifiedStreet: true }; }
     if (verified.length > 1) return { kind: "ambiguous", message: "地址不够明确，请选择候选。", candidates: verified };
     // geocoder returned something but street name doesn't match -> unverified
     if (cands.length > 0) {
@@ -204,11 +204,11 @@ function matchVenueStreet(venues: VenueLite[], streetName: string, house: string
 
 function streetMatches(c: Candidate, streetName: string): boolean {
   if (!streetName) return false;
+  // verified street REQUIRES an actual street name from the result; never user input;
+  // a result missing the street name is always UNVERIFIED.
   const road = normStreet(c.road ?? "");
-  if (road && (road === streetName || road.includes(streetName) || streetName.includes(road))) return true;
-  // fall back: display_name contains street token
-  const disp = normStreet(c.display ?? "");
-  return disp.includes(streetName) && !!road === !!road;
+  if (!road) return false;
+  return road === streetName || road.includes(streetName) || streetName.includes(road);
 }
 
 function collectCityMatches(city: GeoCaches["city"], nq: string): Candidate[] {
@@ -245,14 +245,14 @@ async function queryNominatim(q: string, opts: ResolveOptions): Promise<Candidat
     const data = (await res.json()) as any[];
     const cands: Candidate[] = (Array.isArray(data) ? data : [])
       .map((h) => ({
-        display: h.display_name ?? h.name ?? q, lat: Number(h.lat), lon: Number(h.lon),
+        display: h.display_name ?? h.name ?? null, lat: Number(h.lat), lon: Number(h.lon),
         state_code: h.address?.["ISO3166-2-lvl4"]?.replace("DE-", "") ?? null,
         road: h.address?.road ?? h.address?.pedestrian ?? null, houseNumber: h.address?.house_number ?? null,
       }))
       .filter((c) => Number.isFinite(c.lat) && Number.isFinite(c.lon));
     // dedupe distinct places
     const distinct: Candidate[] = []; const seen = new Set<string>();
-    for (const c of cands) { const id = `${norm(c.display)}|${c.lat.toFixed(4)}|${c.lon.toFixed(4)}`; if (!seen.has(id)) { seen.add(id); distinct.push(c); } }
+    for (const c of cands) { const id = `${norm(c.display ?? "")}|${c.lat.toFixed(4)}|${c.lon.toFixed(4)}`; if (!seen.has(id)) { seen.add(id); distinct.push(c); } }
     return distinct;
   } catch { return []; }
 }
